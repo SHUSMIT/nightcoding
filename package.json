@@ -1,0 +1,14 @@
+{
+  "name": "nightcoding-dependency-watch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "nightwatch": "node src/nightwatch.mjs",
+    "check": "node --check src/nightwatch.mjs && node --check src/workflow.mjs",
+    "sonar": "sonar-scanner"
+  }
+}
