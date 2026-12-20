@@ -57,9 +57,8 @@ while (Date.now() < deadline) {
   await saveCheckpoint(root, { activeCycleId: null, cycleNumber: cycleNumber + 1, nextStep: null, updatedAt: new Date().toISOString() });
   await appendEvent({ type: 'cycle.completed', cycleId });
   cycleNumber += 1;
-  if (Date.now() + intervalMinutes * 60_000 >= deadline) break;
-
-  const waitMs = Math.min(intervalMinutes * 60_000, deadline - Date.now());
+  const waitMs = Math.min(intervalMinutes * 60_000, Math.max(0, deadline - Date.now()));
+  if (waitMs <= 0) break;
   await appendEvent({ type: 'cycle.waiting', cycleId, waitMs });
   await new Promise((resolveWait) => setTimeout(resolveWait, waitMs));
 }
@@ -196,8 +195,9 @@ async function readSonarGate() {
   const response = await fetch(url, { headers });
   if (!response.ok) return { status: 'unavailable', qualityGate: 'unknown', httpStatus: response.status };
   const body = await response.json();
-  const qualityGate = body.projectStatus?.status ?? 'unknown';
-  return { status: 'checked', qualityGate, conditions: body.projectStatus?.conditions ?? [] };
+  const sonarStatus = body.projectStatus?.status ?? 'NONE';
+  const qualityGate = { OK: 'passed', ERROR: 'failed', WARN: 'warning', NONE: 'not-computed' }[sonarStatus] ?? sonarStatus;
+  return { status: 'checked', qualityGate, sonarStatus, conditions: body.projectStatus?.conditions ?? [] };
 }
 
 function runCommand(command, args, { cwd = root, timeout = 120_000 } = {}) {
