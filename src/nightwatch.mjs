@@ -71,9 +71,12 @@ async function executeStep(step, cycleId) {
   if (step === 'audit') {
     const evidence = await dependencyEvidence();
     const spec = process.env.OMEGA_AUDIT_SPEC ?? 'omega/audit-dependencies.spec.json';
-    const omega = await safeOmegaRun({ spec, cycleId, evidence });
+    const previous = await findEvent('omega.audit', cycleId);
+    const omega = previous
+      ? { status: previous.status, output: previous.output, error: previous.error }
+      : await safeOmegaRun({ spec, cycleId, evidence });
     const result = { status: omega.status, packageCount: evidence.packages.length, outdatedStatus: evidence.outdatedStatus, omegaSpec: spec, omegaOutput: omega.output, omegaError: omega.error };
-    await appendEvent({ type: 'omega.audit', cycleId, spec, model: omegaModel(), status: omega.status, output: omega.output, error: omega.error });
+    if (!previous) await appendEvent({ type: 'omega.audit', cycleId, spec, model: omegaModel(), status: omega.status, output: omega.output, error: omega.error, evidence });
     return result;
   }
 
@@ -82,27 +85,50 @@ async function executeStep(step, cycleId) {
     const audit = state.ledger.completed[`${cycleId}:audit`]?.result ?? null;
     const evidence = await dependencyEvidence();
     const spec = process.env.OMEGA_REVIEW_SPEC ?? 'omega/review-dependencies.spec.json';
-    const omega = await safeOmegaRun({ spec, cycleId, evidence: { ...evidence, audit } });
-    await appendEvent({ type: 'omega.review', cycleId, spec, model: omegaModel(), status: omega.status, output: omega.output, error: omega.error });
-
-    const tirionPath = process.env.TIRION_PATH ?? defaultTirionPath();
-    const reviewInput = JSON.stringify({ cycleId, dependencyEvidence: evidence, omegaAudit: audit, omegaReview: omega.output });
-    const prompt = [
-      'Review dependency update candidates for the FindTrainRealTime repository.',
-      'Read-only task: do not edit, install, commit, push, or merge anything.',
-      'Use only the evidence below. Do not invent versions or claim the Sonar gate passed.',
-      'Return JSON with recommendation (update, no-change, needs-human), findings, risk, and evidence.',
-      reviewInput,
-    ].join('\n\n');
-
-    try {
-      const output = await runCommand(tirionPath, ['--prompt', prompt, '--timeout', '300'], { timeout: 310_000 });
-      await appendEvent({ type: 'tirion.review', cycleId, model: 'configured-build-model', output: output.slice(-8_000) });
-      return { status: 'reviewed', omegaStatus: omega.status, tirionStatus: 'completed' };
-    } catch (error) {
-      await appendEvent({ type: 'tirion.review.unavailable', cycleId, message: error.message });
-      return { status: 'reviewed', omegaStatus: omega.status, tirionStatus: 'unavailable', message: error.message };
+    let omega = state.ledger.completed[`${cycleId}:review.omega`]?.result;
+    if (!omega) {
+      const previous = await findEvent('omega.review', cycleId);
+      if (previous) {
+        omega = { status: previous.status, output: previous.output, error: previous.error };
+      } else {
+        await saveCheckpoint(root, { activeCycleId: cycleId, cycleNumber, nextStep: 'review.omega', updatedAt: new Date().toISOString() });
+        omega = await safeOmegaRun({ spec, cycleId, evidence: { ...evidence, audit } });
+        await appendEvent({ type: 'omega.review', cycleId, spec, model: omegaModel(), status: omega.status, output: omega.output, error: omega.error, evidence });
+      }
+      await markStepComplete(root, cycleId, 'review.omega', omega);
     }
+
+    let tirion = state.ledger.completed[`${cycleId}:review.tirion`]?.result;
+    if (!tirion) {
+      const previous = await findEvent('tirion.review', cycleId) ?? await findEvent('tirion.review.unavailable', cycleId);
+      if (previous?.type === 'tirion.review') {
+        tirion = { status: 'completed' };
+      } else if (previous) {
+        tirion = { status: 'unavailable', message: previous.message };
+      } else {
+        await saveCheckpoint(root, { activeCycleId: cycleId, cycleNumber, nextStep: 'review.tirion', updatedAt: new Date().toISOString() });
+        const tirionPath = process.env.TIRION_PATH ?? defaultTirionPath();
+        const reviewInput = JSON.stringify({ cycleId, dependencyEvidence: evidence, omegaAudit: audit, omegaReview: omega.output });
+        const prompt = [
+          'Review dependency update candidates for the FindTrainRealTime repository.',
+          'Read-only task: do not edit, install, commit, push, or merge anything.',
+          'Use only the evidence below. Do not invent versions or claim the Sonar gate passed.',
+          'Return JSON with recommendation (update, no-change, needs-human), findings, risk, and evidence.',
+          reviewInput,
+        ].join('\n\n');
+
+        try {
+          const output = await runCommand(tirionPath, ['--prompt', prompt, '--timeout', '300'], { timeout: 310_000 });
+          await appendEvent({ type: 'tirion.review', cycleId, model: 'configured-build-model', output: output.slice(-8_000) });
+          tirion = { status: 'completed' };
+        } catch (error) {
+          await appendEvent({ type: 'tirion.review.unavailable', cycleId, message: error.message });
+          tirion = { status: 'unavailable', message: error.message };
+        }
+      }
+      await markStepComplete(root, cycleId, 'review.tirion', tirion);
+    }
+    return { status: 'reviewed', omegaStatus: omega.status, tirionStatus: tirion.status, message: tirion.message };
   }
 
   if (step === 'checks') {
@@ -230,6 +256,15 @@ function numberFlag(name, fallback) {
 
 async function appendEvent(event) {
   await appendFile(eventsPath, `${JSON.stringify({ at: new Date().toISOString(), ...event })}\n`, 'utf8');
+}
+
+async function findEvent(type, cycleId) {
+  const lines = (await readFile(eventsPath, 'utf8')).split(/\r?\n/).filter(Boolean);
+  for (let index = lines.length - 1; index >= 0; index -= 1) {
+    const event = JSON.parse(lines[index]);
+    if (event.type === type && event.cycleId === cycleId) return event;
+  }
+  return null;
 }
 
 async function writeMorningReport() {
