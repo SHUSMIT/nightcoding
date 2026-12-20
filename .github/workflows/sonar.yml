@@ -18,6 +18,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run setup:map
       - run: npm run check
       - uses: SonarSource/sonarqube-scan-action@v5
         env:

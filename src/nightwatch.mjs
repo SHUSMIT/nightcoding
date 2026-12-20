@@ -162,7 +162,27 @@ async function safeOmegaRun({ spec, cycleId, evidence }) {
 async function readSonarGate() {
   const token = process.env.SONAR_TOKEN;
   const projectKey = process.env.SONAR_PROJECT_KEY;
-  if (!token || !projectKey) return { status: 'not-configured', qualityGate: 'unknown' };
+  if (!token || !projectKey) {
+    try {
+      const output = await runCommand('gh', [
+        'run', 'list', '--workflow', 'sonar.yml', '--branch', 'main', '--limit', '1',
+        '--json', 'databaseId,status,conclusion,headSha,url',
+      ], { cwd: root, timeout: 30_000 });
+      const [run] = JSON.parse(output);
+      const currentSha = (await runCommand('git', ['rev-parse', 'HEAD'], { cwd: root, timeout: 10_000 })).trim();
+      if (!run) return { status: 'not-configured', qualityGate: 'unknown' };
+      if (run.headSha !== currentSha) return { status: 'stale', qualityGate: 'unknown', runSha: run.headSha, url: run.url };
+      if (run.status !== 'completed') return { status: 'pending', qualityGate: 'unknown', runStatus: run.status, url: run.url };
+      return {
+        status: 'checked',
+        qualityGate: run.conclusion === 'success' ? 'passed' : 'failed',
+        workflowConclusion: run.conclusion,
+        url: run.url,
+      };
+    } catch (error) {
+      return { status: 'unavailable', qualityGate: 'unknown', message: error.message };
+    }
+  }
 
   const url = new URL('https://sonarcloud.io/api/qualitygates/project_status');
   url.searchParams.set('projectKey', projectKey);
