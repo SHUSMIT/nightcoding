@@ -28,7 +28,7 @@ npm run nightwatch -- --duration-hours 6 --interval-minutes 60
 
 Keep the machine awake. The append-only event log is written under `runs/`; checkpoint and Omega session data are kept in ignored local state. To test recovery, stop the process after a checkpoint and restart the same command. The log should show the resumed cycle and skip already completed steps. Commit the real run log after the run completes; never create or backdate evidence.
 
-SonarQube Cloud is configured by importing this repository and setting `SONAR_TOKEN` as a GitHub Actions secret, plus `SONAR_PROJECT_KEY` and `SONAR_ORGANIZATION` as repository variables. The workflow generates the separately installed map layers before running the project checks and Sonar analysis. The local night watch reads the gate result from the latest workflow for the exact local `main` commit when no local Sonar token is set; verify the actual gate status in SonarQube Cloud before claiming it passed.
+SonarQube Cloud is connected through its GitHub app and runs automatic analysis on pushes. The project is public and uses SonarQube Cloud's free plan. The CI workflow generates the separately installed map layers, then runs the project checks. The local night watch reads the SonarQube Cloud quality gate for `main` from the public project's API; verify the actual gate status in SonarQube Cloud before claiming it passed.
 
 ## Submission evidence
 

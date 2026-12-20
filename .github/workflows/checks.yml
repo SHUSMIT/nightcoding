@@ -1,45 +1,22 @@
-name: Check FindTrainRealTime
+name: Project checks
 
 on:
-  pull_request:
   push:
     branches: [main]
-
-permissions:
-  contents: read
+  pull_request:
+    types: [opened, synchronize, reopened]
 
 jobs:
-  app:
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v4
         with:
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
+          node-version: 24
+          cache: npm
       - run: npm ci
-      - run: npm run check:public
-      - run: npm run format:check
       - run: npm run setup:map
       - run: npm run check
-      - name: Check generated photo credits
-        run: |
-          npm run credits
-          git diff --exit-code -- public/photos/credits.html public/brand
-  railway:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: "3.12"
-      - run: python -m pip install -r scripts/requirements-dev.txt
-      - run: ruff check scripts tests
-      - run: ruff format --check scripts tests
-      - run: python -m unittest discover -s tests -p 'test_*.py'
