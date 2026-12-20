@@ -1,0 +1,29 @@
+name: Railway correction or story
+description: Improve a train, station, photo, spelling, route or fact.
+title: "[Railway] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use public sources. Leave out tickets, PNRs, private coordinates and information about individual passengers.
+  - type: input
+    id: subject
+    attributes:
+      label: Train number, station code or route segment
+      placeholder: 12301, HWH, or Howrah to Asansol
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested correction or story
+      description: Give the proposed text and what a tap could open. For timing issues, include the origin date, station and time in IST, and whether the time was scheduled or reported.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Evidence or source
+      description: Link a public source and give its date. For photographs, include the original author, source page and licence.
+    validations:
+      required: true

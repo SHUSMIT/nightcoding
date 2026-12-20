@@ -6,36 +6,50 @@ import { fileURLToPath } from 'node:url';
 import { hasStepCompleted, loadState, markStepComplete, saveCheckpoint } from './workflow.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const eventsPath = join(root, 'runs', 'events.jsonl');
-const hoursArg = process.argv.indexOf('--duration-hours');
-const intervalArg = process.argv.indexOf('--interval-minutes');
-const durationHours = hoursArg >= 0 ? Number(process.argv[hoursArg + 1]) : 1;
-const intervalMinutes = intervalArg >= 0 ? Number(process.argv[intervalArg + 1]) : 30;
+const runsDir = join(root, 'runs');
+const eventsPath = join(runsDir, 'events.jsonl');
+const durationHours = numberFlag('--duration-hours', 1);
+const intervalMinutes = numberFlag('--interval-minutes', 60);
+const workflowSteps = ['audit', 'review', 'checks', 'sonar'];
 
-if (!Number.isFinite(durationHours) || durationHours <= 0 || !Number.isFinite(intervalMinutes) || intervalMinutes <= 0) {
-  throw new Error('duration and interval must be positive numbers');
+if (durationHours <= 0 || intervalMinutes <= 0) {
+  throw new Error('--duration-hours and --interval-minutes must be positive numbers');
 }
 
-await mkdir(join(root, 'runs'), { recursive: true });
+await mkdir(runsDir, { recursive: true });
 await appendEvent({ type: 'process.started', durationHours, intervalMinutes, pid: process.pid });
 
 const deadline = Date.now() + durationHours * 60 * 60 * 1000;
 let cycleNumber = 0;
-while (Date.now() < deadline) {
-  const state = await loadState(root);
-  const cycleId = state.checkpoint?.activeCycleId ?? `${new Date().toISOString().replaceAll(':', '-')}-${randomUUID().slice(0, 8)}`;
-  const remaining = deadline - Date.now();
-  await saveCheckpoint(root, { activeCycleId: cycleId, cycleNumber, nextStep: 'audit', updatedAt: new Date().toISOString() });
-  await appendEvent({ type: 'cycle.started', cycleId, resumed: Boolean(state.checkpoint), cycleNumber });
 
-  for (const step of ['audit', 'review', 'checks', 'sonar']) {
+while (Date.now() < deadline) {
+  const saved = await loadState(root);
+  const checkpoint = saved.checkpoint;
+  const resumed = Boolean(checkpoint?.activeCycleId);
+  if (resumed) cycleNumber = checkpoint.cycleNumber ?? cycleNumber;
+  else cycleNumber = checkpoint?.cycleNumber ?? cycleNumber;
+
+  const cycleId = resumed
+    ? checkpoint.activeCycleId
+    : `${new Date().toISOString().replaceAll(':', '-')}-${randomUUID().slice(0, 8)}`;
+  await saveCheckpoint(root, { activeCycleId: cycleId, cycleNumber, nextStep: workflowSteps[0], updatedAt: new Date().toISOString() });
+  await appendEvent({ type: 'cycle.started', cycleId, resumed, cycleNumber });
+
+  for (const step of workflowSteps) {
     if (await hasStepCompleted(root, cycleId, step)) {
       await appendEvent({ type: 'step.skipped.completed', cycleId, step });
       continue;
     }
+
     await saveCheckpoint(root, { activeCycleId: cycleId, cycleNumber, nextStep: step, updatedAt: new Date().toISOString() });
     await appendEvent({ type: 'step.started', cycleId, step });
-    const result = await executeStep(step, cycleId);
+    let result;
+    try {
+      result = await executeStep(step, cycleId);
+    } catch (error) {
+      result = { status: 'failed', message: error.message };
+      await appendEvent({ type: 'step.failed', cycleId, step, message: error.message });
+    }
     await markStepComplete(root, cycleId, step, result);
     await appendEvent({ type: 'step.completed', cycleId, step, result });
   }
@@ -44,62 +58,137 @@ while (Date.now() < deadline) {
   await appendEvent({ type: 'cycle.completed', cycleId });
   cycleNumber += 1;
   if (Date.now() + intervalMinutes * 60_000 >= deadline) break;
-  const wait = Math.min(intervalMinutes * 60_000, deadline - Date.now());
-  await appendEvent({ type: 'cycle.waiting', cycleId, waitMs: wait });
-  await new Promise((resolveWait) => setTimeout(resolveWait, wait));
+
+  const waitMs = Math.min(intervalMinutes * 60_000, deadline - Date.now());
+  await appendEvent({ type: 'cycle.waiting', cycleId, waitMs });
+  await new Promise((resolveWait) => setTimeout(resolveWait, waitMs));
 }
+
 await appendEvent({ type: 'process.finished', finishedAt: new Date().toISOString() });
 await writeMorningReport();
 
 async function executeStep(step, cycleId) {
   if (step === 'audit') {
-    const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
-    const lockExists = await readFile(join(root, 'package-lock.json'), 'utf8').then(() => true, () => false);
-    const summary = { packageCount: Object.keys(manifest.dependencies ?? {}).length + Object.keys(manifest.devDependencies ?? {}).length, lockExists };
-    const model = process.env.OMEGA_MODEL;
-    if (model) {
-      const output = await runCommand('omega', ['agents', 'run', 'Inspect package.json and package-lock.json. Identify only safe direct dependency updates. Do not modify files. Return findings and risk rationale.', '--model', model, '--workspace', root, '--session', `cycle_${cycleId.replace(/[^A-Za-z0-9_-]/g, '_')}`, '--approval', 'deny', '--json'], { cwd: root, timeout: 600_000 });
-      await appendEvent({ type: 'omega.audit', cycleId, model, output: output.slice(-10000) });
-      summary.omega = 'completed';
-    } else {
-      summary.omega = 'not-configured';
-    }
-    return summary;
+    const evidence = await dependencyEvidence();
+    const spec = process.env.OMEGA_AUDIT_SPEC ?? 'omega/audit-dependencies.spec.json';
+    const omega = await safeOmegaRun({ spec, cycleId, evidence });
+    const result = { status: omega.status, packageCount: evidence.packages.length, outdatedStatus: evidence.outdatedStatus, omegaSpec: spec, omegaOutput: omega.output, omegaError: omega.error };
+    await appendEvent({ type: 'omega.audit', cycleId, spec, model: omegaModel(), status: omega.status, output: omega.output, error: omega.error });
+    return result;
   }
+
   if (step === 'review') {
-    const tirion = process.env.TIRION_PATH ?? 'tirion';
-    const prompt = `Review the dependencies in package.json and package-lock.json for safe updates. Do not edit files. Return JSON with keys: findings (array of {name,current,target,reason,risk}), recommendation (one of update, no-change, needs-human), and rationale. Cycle ${cycleId}.`;
+    const state = await loadState(root);
+    const audit = state.ledger.completed[`${cycleId}:audit`]?.result ?? null;
+    const evidence = await dependencyEvidence();
+    const spec = process.env.OMEGA_REVIEW_SPEC ?? 'omega/review-dependencies.spec.json';
+    const omega = await safeOmegaRun({ spec, cycleId, evidence: { ...evidence, audit } });
+    await appendEvent({ type: 'omega.review', cycleId, spec, model: omegaModel(), status: omega.status, output: omega.output, error: omega.error });
+
+    const tirionPath = process.env.TIRION_PATH ?? defaultTirionPath();
+    const reviewInput = JSON.stringify({ cycleId, dependencyEvidence: evidence, omegaAudit: audit, omegaReview: omega.output });
+    const prompt = [
+      'Review dependency update candidates for the FindTrainRealTime repository.',
+      'Read-only task: do not edit, install, commit, push, or merge anything.',
+      'Use only the evidence below. Do not invent versions or claim the Sonar gate passed.',
+      'Return JSON with recommendation (update, no-change, needs-human), findings, risk, and evidence.',
+      reviewInput,
+    ].join('\n\n');
+
     try {
-      const output = await runCommand(tirion, ['--prompt', prompt, '--timeout', '300'], { timeout: 310_000 });
-      await appendEvent({ type: 'tirion.review', cycleId, output: output.slice(-8000) });
-      return { provider: 'tirion', status: 'completed', outputFile: 'runs/events.jsonl' };
+      const output = await runCommand(tirionPath, ['--prompt', prompt, '--timeout', '300'], { timeout: 310_000 });
+      await appendEvent({ type: 'tirion.review', cycleId, model: 'configured-build-model', output: output.slice(-8_000) });
+      return { status: 'reviewed', omegaStatus: omega.status, tirionStatus: 'completed' };
     } catch (error) {
       await appendEvent({ type: 'tirion.review.unavailable', cycleId, message: error.message });
-      return { provider: 'tirion', status: 'unavailable', reason: error.message };
+      return { status: 'reviewed', omegaStatus: omega.status, tirionStatus: 'unavailable', message: error.message };
     }
   }
+
   if (step === 'checks') {
-    const output = await runCommand(process.execPath, ['--check', 'src/nightwatch.mjs'], { cwd: root, timeout: 30_000 });
-    return { status: 'passed', command: 'node --check src/nightwatch.mjs', output: output.slice(-1000) };
+    const output = await runCommand('npm', ['run', 'typecheck'], { cwd: root, timeout: 180_000 });
+    return { status: 'passed', command: 'npm run typecheck', output: output.slice(-2_000) };
   }
-  if (step === 'sonar') {
-    if (!process.env.SONAR_TOKEN || !process.env.SONAR_PROJECT_KEY || !process.env.SONAR_ORGANIZATION) {
-      return { status: 'not-configured', qualityGate: 'unknown' };
-    }
-    try {
-      await runCommand('npx', ['--yes', 'sonar-scanner', '-Dsonar.projectKey=' + process.env.SONAR_PROJECT_KEY, '-Dsonar.organization=' + process.env.SONAR_ORGANIZATION], { cwd: root, timeout: 300_000 });
-      return { status: 'scanner-submitted', qualityGate: 'check-sonarcloud-before-claiming-pass' };
-    } catch (error) {
-      return { status: 'failed', qualityGate: 'failed-or-unavailable', message: error.message };
+
+  if (step === 'sonar') return readSonarGate();
+  throw new Error(`Unknown workflow step: ${step}`);
+}
+
+async function dependencyEvidence() {
+  const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
+  const packages = [
+    ...Object.entries(manifest.dependencies ?? {}).map(([name, declared]) => ({ name, declared, kind: 'dependency' })),
+    ...Object.entries(manifest.devDependencies ?? {}).map(([name, declared]) => ({ name, declared, kind: 'devDependency' })),
+  ];
+
+  let outdated = {};
+  let outdatedStatus = 'available';
+  try {
+    const output = await runCommand('npm', ['outdated', '--json'], { cwd: root, timeout: 90_000 });
+    outdated = parseJsonOrEmpty(output);
+  } catch (error) {
+    if (error.output) {
+      outdated = parseJsonOrEmpty(error.output);
+      outdatedStatus = Object.keys(outdated).length ? 'outdated-found' : 'registry-unavailable';
+    } else {
+      outdatedStatus = 'registry-unavailable';
     }
   }
-  throw new Error(`unknown workflow step: ${step}`);
+
+  return {
+    packageCount: packages.length,
+    packages,
+    outdated,
+    outdatedStatus,
+    lockfilePresent: await readFile(join(root, 'package-lock.json'), 'utf8').then(() => true, () => false),
+  };
+}
+
+async function safeOmegaRun({ spec, cycleId, evidence }) {
+  try {
+    const output = await runCommand('omega', [
+      'run', '--spec', spec,
+      '--input', JSON.stringify({ cycleId, evidence }),
+      '--backend', process.env.OMEGA_BACKEND ?? 'github-copilot',
+      '--model', omegaModel(),
+      '--no-mcp',
+    ], { cwd: root, timeout: 600_000 });
+    return { status: 'completed', output: output.slice(-10_000) };
+  } catch (error) {
+    return { status: 'unavailable', error: error.message };
+  }
+}
+
+async function readSonarGate() {
+  const token = process.env.SONAR_TOKEN;
+  const projectKey = process.env.SONAR_PROJECT_KEY;
+  if (!token || !projectKey) return { status: 'not-configured', qualityGate: 'unknown' };
+
+  const url = new URL('https://sonarcloud.io/api/qualitygates/project_status');
+  url.searchParams.set('projectKey', projectKey);
+  url.searchParams.set('branch', 'main');
+  const authorization = `Basic ${Buffer.from(`${token}:`).toString('base64')}`;
+  const response = await fetch(url, { headers: { authorization } });
+  if (!response.ok) return { status: 'unavailable', qualityGate: 'unknown', httpStatus: response.status };
+  const body = await response.json();
+  const qualityGate = body.projectStatus?.status ?? 'unknown';
+  return { status: 'checked', qualityGate, conditions: body.projectStatus?.conditions ?? [] };
 }
 
 function runCommand(command, args, { cwd = root, timeout = 120_000 } = {}) {
   return new Promise((resolvePromise, rejectPromise) => {
-    const resolvedCommand = process.platform === 'win32' && ['npm', 'tirion', 'omega'].includes(command.toLowerCase()) ? `${command}.cmd` : command;
-    const child = spawn(resolvedCommand, args, { cwd, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], shell: process.platform === 'win32' });
+    const isWindows = process.platform === 'win32';
+    let executable = command;
+    let commandArgs = args;
+    let useShell = false;
+    if (isWindows && command.toLowerCase() === 'omega') {
+      executable = process.execPath;
+      commandArgs = [join(process.env.APPDATA ?? '', 'npm', 'node_modules', '@future-agi', 'omega', 'omega-launch.cjs'), ...args];
+    } else if (isWindows && command.toLowerCase() === 'npm') {
+      executable = 'npm.cmd';
+      useShell = true;
+    }
+    const child = spawn(executable, commandArgs, { cwd, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], shell: useShell });
     let output = '';
     const collect = (chunk) => { output += chunk.toString(); if (output.length > 1_000_000) output = output.slice(-1_000_000); };
     child.stdout.on('data', collect);
@@ -109,9 +198,35 @@ function runCommand(command, args, { cwd = root, timeout = 120_000 } = {}) {
     child.on('close', (code, signal) => {
       clearTimeout(timer);
       if (code === 0) resolvePromise(output);
-      else rejectPromise(new Error(`${command} exited ${code ?? signal}: ${output.slice(-2000)}`));
+      else {
+        const error = new Error(`${command} exited ${code ?? signal}: ${output.slice(-2_000)}`);
+        error.output = output;
+        rejectPromise(error);
+      }
     });
   });
+}
+
+function parseJsonOrEmpty(value) {
+  try { return JSON.parse(value || '{}'); }
+  catch { return {}; }
+}
+
+function omegaModel() {
+  return process.env.OMEGA_MODEL ?? 'gpt-4o';
+}
+
+function defaultTirionPath() {
+  if (process.platform !== 'win32') return 'tirion';
+  return join(process.env.LOCALAPPDATA ?? '', 'Programs', 'tirion', 'tirion.exe');
+}
+
+function numberFlag(name, fallback) {
+  const index = process.argv.indexOf(name);
+  if (index < 0) return fallback;
+  const value = Number(process.argv[index + 1]);
+  if (!Number.isFinite(value)) throw new Error(`${name} must be a number`);
+  return value;
 }
 
 async function appendEvent(event) {
@@ -120,9 +235,22 @@ async function appendEvent(event) {
 
 async function writeMorningReport() {
   const rows = (await readFile(eventsPath, 'utf8')).trim().split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
-  const completed = rows.filter((row) => row.type === 'cycle.completed').length;
+  const cycles = rows.filter((row) => row.type === 'cycle.completed').length;
   const resumes = rows.filter((row) => row.type === 'cycle.started' && row.resumed).length;
-  const failed = rows.filter((row) => row.type === 'step.completed' && row.result?.status === 'failed').length;
-  const report = [`# Morning report`, ``, `Generated: ${new Date().toISOString()}`, ``, `- Completed cycles: ${completed}`, `- Recovery starts observed: ${resumes}`, `- Failed steps: ${failed}`, `- Sonar quality gate: see the latest step.completed event; missing credentials are reported as unknown.`, `- Tirion reviews: ${rows.filter((row) => row.type === 'tirion.review').length}`, `- Tirion unavailable events: ${rows.filter((row) => row.type === 'tirion.review.unavailable').length}`, ``, `This report is generated from the append-only event log; it does not infer success from missing data.`, ``].join('\n');
-  await writeFile(join(root, 'runs', 'morning-report.md'), report, 'utf8');
+  const failed = rows.filter((row) => row.type === 'step.failed').length;
+  const gates = rows.filter((row) => row.type === 'step.completed' && row.step === 'sonar').map((row) => row.result?.qualityGate ?? 'unknown');
+  const latestGate = gates.at(-1) ?? 'unknown';
+  const report = [
+    '# Morning report', '',
+    `Generated: ${new Date().toISOString()}`, '',
+    `- Completed cycles: ${cycles}`,
+    `- Recovery starts observed: ${resumes}`,
+    `- Failed steps: ${failed}`,
+    `- SonarQube quality gate on main: ${latestGate}`,
+    `- Omega audits: ${rows.filter((row) => row.type === 'omega.audit' && row.status === 'completed').length}`,
+    `- Omega reviews: ${rows.filter((row) => row.type === 'omega.review' && row.status === 'completed').length}`,
+    `- Tirion reviews: ${rows.filter((row) => row.type === 'tirion.review').length}`, '',
+    'Generated from the append-only event log; missing data is reported as unknown.', '',
+  ].join('\n');
+  await writeFile(join(runsDir, 'morning-report.md'), report, 'utf8');
 }

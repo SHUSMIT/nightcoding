@@ -1,0 +1,116 @@
+.rail-story {
+  margin-top: 12px;
+  border: 1px solid color-mix(in srgb, var(--orange) 21%, transparent);
+  background: color-mix(in srgb, var(--orange) 5%, var(--surface));
+  border-radius: 14px;
+  overflow: hidden;
+}
+.story-main {
+  width: 100%;
+  padding: 11px 13px 12px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px;
+  text-align: left;
+}
+.story-tag,
+.story-links,
+.story-links button,
+.story-cite,
+.story-departures button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.story-tag {
+  font-weight: 720;
+  letter-spacing: 0.092em;
+  color: var(--orange);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+.story-main > svg {
+  color: var(--muted);
+}
+.story-main[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.story-main:hover,
+.story-links button:hover,
+.story-departures button:hover {
+  background: color-mix(in srgb, var(--orange) 7%, transparent);
+}
+.story-line,
+.story-more p {
+  grid-column: 1/-1;
+  font-size: 13px;
+  line-height: 1.46;
+  font-weight: 480;
+  text-wrap: pretty;
+}
+.story-more {
+  padding: 0 13px 9px;
+}
+.story-more p {
+  font-weight: 425;
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.story-cite {
+  width: fit-content;
+  font-size: 11px;
+  min-height: 25px;
+  color: var(--muted);
+  gap: 3px;
+  margin-top: 4px;
+}
+a.story-cite:hover {
+  text-decoration: underline;
+  color: var(--blue);
+}
+.story-links {
+  flex-wrap: wrap;
+}
+.story-links button {
+  font-size: 12px;
+  font-weight: 640;
+  padding: 0 10px;
+  min-height: 34px;
+  justify-content: center;
+}
+.story-links button,
+.story-departures button {
+  background: var(--surface);
+  color: var(--blue);
+  border-radius: 9px;
+  border: 1px solid var(--stroke);
+}
+.story-departures {
+  display: grid;
+  gap: 5px;
+}
+.story-departures button {
+  padding: 0 10px;
+  font-size: 12px;
+  min-height: 36px;
+  font-weight: 670;
+}
+.story-departures span {
+  margin-left: auto;
+  color: var(--ink);
+  font-weight: 540;
+}
+.story-departures + .story-links:not(:empty) {
+  margin-top: 6px;
+}
+.story-midnights button {
+  display: grid;
+  grid-template-columns: auto max-content minmax(0, 1fr) auto;
+  padding-block: 7px;
+}
+.story-midnights span {
+  text-align: right;
+  line-height: 1.4;
+}

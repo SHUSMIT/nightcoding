@@ -1,0 +1,30 @@
+name: Something is broken
+description: Report a problem with the map, controls, search or 3D rides.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a public station or landmark as your example. Remove home coordinates, private tabs, account details and ticket information. For a security or privacy issue, follow SECURITY.md instead.
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Include a public FindTrainRealTime link or train number, the date and time in IST, and the steps you took.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device, browser and version
+      placeholder: Android phone, Chrome, dark mode
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Optional redacted screenshot or short recording

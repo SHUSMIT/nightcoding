@@ -1,0 +1,4 @@
+# Optional for rebuilding the 2025 Sentinel-2 imagery. No runtime Python dependency.
+-r requirements.txt
+rasterio==1.4.3
+pyproj==3.6.1

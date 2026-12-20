@@ -1,0 +1,48 @@
+FindTrainRealTime • station layouts and lineside features
+
+© OpenStreetMap contributors. The station layouts, landmark locations and
+river crossings were derived from the India extract supplied by Geofabrik.
+These derived geographic databases are available under the Open Database
+License (ODbL) v1.0. You may copy, modify and distribute them in accordance
+with that licence. Credit the contributors and keep adapted databases open.
+
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+https://download.geofabrik.de/asia/india.html
+/data/README.txt
+
+Download the geographic databases below.
+
+/data/platforms.bin
+
+The gzip stream contains UTF-8 JSON. Each key is a station code and each
+value is [originLongitude, originLatitude, shapes]. The origin coordinates
+are WGS84 decimal degrees. A shape is a flat array [role, dx1, dy1, dx2,
+dy2, ...]. Add dx / 1000000 to the origin longitude and dy / 1000000 to the
+origin latitude for every point. The polygon closing point is implicit.
+
+The role "platform" denotes a mapped platform area. "line" denotes a mapped
+platform line widened to a nominal 6.3 m for display. "canopy" and "hall"
+denote mapped roofs and station buildings. "footway" is an open polyline
+representing a pedestrian bridge. These are selected, simplified features
+grouped by nearby station, with no platform or boarding assignments.
+
+/data/wayside.json
+
+In the UTF-8 JSON, "rivers" maps each name to a list of bridge coordinates.
+The separate "places" array includes station buildings and public landmarks.
+Each "point" and bridge coordinate is [longitude, latitude] in WGS84 decimal
+degrees. Headings are approximate angles in degrees counterclockwise from
+east. Station building coordinates can differ from the platform location.
+
+The ODbL applies to the geographic databases. Photographs, original 3D art
+and optical imagery have separate credits. Photographs and their licences
+are listed at /photos/credits .
+
+The additional public heritage geometry in
+/data/grounds.json is part of the same ODbL release.
+Keys are place identifiers in wayside.json. Coordinates in "centre",
+"outline", "walls" and "boundary" are local x and y in metres rotated clockwise
+from east and north by each place's heading. Positive OSM identifiers are
+ways and negative numbers refer to nodes with the opposite sign. Boundaries
+are simplified for illustration. The heights and façades are modelled.

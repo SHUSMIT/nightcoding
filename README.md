@@ -1,73 +1,42 @@
-# Nightcoding: Dependency Night Watch
+# FindTrainRealTime
 
-An overnight crew for dependency maintenance. Omega coordinates the audit and
-review agents, checkpoints each completed step to disk, and resumes after a
-process crash. Tirion reviews a proposed dependency update. A change is kept
-only after the repository checks and SonarQube quality gate pass.
+Explore Indian Railways on an interactive map, follow live train movement, look up station boards, and take scenic routes in 3D.
 
-## Status
+This repository is the public project for the WeMakeDevs Night Shift hackathon. The overnight crew audits dependency updates with Omega, gets an independent review from a second Omega agent and Tirion, runs the project checks, and records the SonarQube Cloud status. It saves completed workflow steps to disk so a restart can continue from the next unfinished step.
 
-This is the hackathon project scaffold. A real run requires a configured model
-provider, Tirion authentication, SonarQube Cloud project/token, and a six-hour
-unattended execution on the remote PC. Run evidence belongs in `runs/`; never
-hand-edit a log to imply a run occurred.
+## Local development
 
-## Requirements
-
-- Node.js 22.18+ (Node 24 recommended)
-- Omega CLI (`npm i -g @future-agi/omega`) and a configured provider (`omega setup`)
-- Tirion CLI installed from https://github.com/tirioncode/tirion and authenticated
-- SonarQube Cloud project for this repository, with `SONAR_TOKEN` configured
-
-## Install and configure
+Requires Node.js 24 or later.
 
 ```powershell
 npm ci
-omega setup
-tirion auth login
+npm run setup:map
+npm run dev
 ```
 
-Import `SHUSMIT/nightcoding` into SonarQube Cloud, set the main branch to
-`main`, and add `SONAR_TOKEN` as a local environment variable and GitHub
-Actions secret. The workflow in `.github/workflows/sonar.yml` runs on pushes
-and pull requests. Configure the Sonar project key and organization as the
-`SONAR_PROJECT_KEY` and `SONAR_ORGANIZATION` repository variables.
+Build the site with `npm run build`. See [scripts/README.md](scripts/README.md) and the docs folder for data sources and project details.
 
-## Run one cycle
+## Night Shift dependency crew
+
+The crew performs read-only dependency review and writes its findings to `runs/`. It does not edit dependencies, create pull requests, or merge changes. Tirion and Omega provider credentials remain in their own protected local stores; SonarQube credentials belong in machine environment variables or GitHub Actions secrets.
+
+Install the Omega CLI and Tirion CLI using their official instructions, then sign in to GitHub Copilot in both tools. Omega uses the Copilot `gpt-4o` route; Tirion uses the configured Build model. On the remote machine, verify that each tool can make a small prompt before starting the unattended run.
 
 ```powershell
-npm run nightwatch
+npm run nightwatch -- --duration-hours 6 --interval-minutes 60
 ```
 
-The workflow reads `package.json` and lockfiles, asks the audit agent to
-identify safe dependency updates, asks the review agent to check the evidence,
-and invokes `tirion --prompt` for an isolated dependency-only proposal. It
-does not merge or push changes automatically. Checks and Sonar gate must pass
-before a proposed patch is marked ready for human review.
+Keep the machine awake. The append-only event log is written under `runs/`; checkpoint and Omega session data are kept in ignored local state. To test recovery, stop the process after a checkpoint and restart the same command. The log should show the resumed cycle and skip already completed steps. Commit the real run log after the run completes; never create or backdate evidence.
 
-## Six-hour unattended run
+SonarQube Cloud is configured by importing this repository and setting `SONAR_TOKEN` as a GitHub Actions secret, plus `SONAR_PROJECT_KEY` and `SONAR_ORGANIZATION` as repository variables. The workflow runs on pushes and pull requests; verify the actual gate status in SonarQube Cloud before claiming it passed.
 
-On the remote PC, from a clean checkout of `main`:
+## Submission evidence
 
-```powershell
-npm ci
-npm run nightwatch -- --duration-hours 6 --interval-minutes 30
-```
+- [ ] Tirion used to build the project
+- [ ] SonarQube Cloud quality gate passes on `main`
+- [ ] Six-hour unattended run log saved in `runs/`
+- [ ] Pull-the-plug restart demonstrated on video
+- [ ] Demo video is three minutes or less
+- [ ] Hackathon feedback form submitted
 
-Keep the PC awake and the terminal open. The runner writes structured events
-under `runs/` and checkpoints under `.nightwatch/`. To demonstrate recovery,
-stop the process during an active cycle, then run the same command again. The
-checkpoint and idempotency ledger prevent completed steps from being repeated.
-After six hours, commit the generated run log (do not commit credentials or
-checkpoint state).
-
-## Evidence checklist
-
-- [ ] Tirion used to build the project; retain a redacted session export
-- [ ] Omega agents ran unattended for at least six hours; commit real `runs/` log
-- [ ] Pull-the-plug test recorded; verify resumed step and no duplicate completion
-- [ ] SonarQube Cloud gate passes on `main`
-- [ ] Demo video is 3 minutes or less and shows Tirion, agents, restart and report
-- [ ] Submit the feedback form and project links on the hackathon page
-
-See [docs/OPERATIONS.md](docs/OPERATIONS.md) for setup and troubleshooting.
+See [docs/OPERATIONS.md](docs/OPERATIONS.md) for setup and evidence handling.

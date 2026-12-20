@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.bin binary
+*.webp binary
+*.jpg binary
+*.png binary
+*.woff2 binary
+*.pdf binary
+*.geojson linguist-generated=true
+public/photos/credits.html linguist-generated=true
+src/render/imagery.json linguist-generated=true
+src/core/waters.json linguist-generated=true
+public/data/*.json linguist-generated=true

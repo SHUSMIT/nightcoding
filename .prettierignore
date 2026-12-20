@@ -1,0 +1,11 @@
+.cache/
+.wrangler/
+art/
+dist/
+docs/launch/
+node_modules/
+public/data/
+public/photos/
+release/
+scripts/launch-*.mjs
+src/**/*.json

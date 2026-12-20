@@ -1,0 +1,397 @@
+/* The passport uses a dark printed cover in either map theme. */
+.passport-link,
+.passport-cover {
+  --cover: url('/art/india-by-rail-night.jpg');
+  color: #fff;
+  background:
+    linear-gradient(95deg, #071e3dfc 0%, #0a2850ea 33%, #09264729 91%),
+    var(--cover) right center/cover;
+  border-radius: 17px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px #ffffff26;
+}
+.passport-link {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 16px;
+  margin: 14px 0;
+  text-align: left;
+  font-size: 12px;
+}
+.passport-link strong {
+  font: 800 17px var(--heading);
+  letter-spacing: -0.03em;
+  margin-bottom: 3px;
+}
+.passport-link svg:first-child {
+  color: #ffd085;
+  transform: rotate(-9deg);
+}
+.passport-cover {
+  padding: 14px 17px 15px;
+  margin-top: var(--pad);
+}
+.mobile .passport-cover {
+  margin-top: 0;
+}
+.passport-cover.empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 160px;
+  background:
+    linear-gradient(0deg, #071a37f5 1%, #071e3d00 75%),
+    var(--cover) center/cover;
+}
+.passport-cover .split > span,
+.passport-cover.empty > span {
+  font-weight: 760;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #ffcf80;
+  font-size: 10px;
+}
+.passport-cover > strong {
+  display: block;
+  font: 800 37px/1.17 var(--heading);
+  margin: 8px 0 4px;
+  letter-spacing: -0.05em;
+}
+.passport-cover.empty > strong {
+  font-size: 28px;
+  margin: 3px 0 0;
+}
+.passport-cover small {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+}
+.passport-cover p {
+  font-size: 12px;
+  font-weight: 570;
+  text-shadow: 0 1px 4px #001a37;
+}
+.passport-cover p span {
+  padding: 0 3px;
+}
+.passport-period,
+.passport-select {
+  position: relative;
+  display: block;
+}
+.passport-period select {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0 28px 0 10px;
+  height: 33px;
+  font:
+    650 12px 'Inter Variable',
+    sans-serif;
+  background: var(--subtle);
+}
+.passport-cover select {
+  border-color: #ffffff55;
+  background: #081c37cf;
+  color: #fff;
+  color-scheme: dark;
+}
+.passport-period svg,
+.passport-select svg {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.passport-tools .delay-mode {
+  gap: 7px;
+  padding: 0 13px;
+}
+.passport-tools .delay-mode button {
+  min-width: 30px;
+  margin-right: -5px;
+}
+.passport-tools .exit-delay {
+  padding: 0 12px;
+}
+.passport-longest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 14px 0;
+}
+.passport-longest b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.passport-longest strong {
+  margin-left: auto;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.passport-actions {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+.passport-actions :is(a, button) {
+  flex: 1;
+  min-height: 43px;
+  padding: 8px 4px;
+  font-size: 12.5px;
+  gap: 6px;
+  text-decoration: none;
+  font-weight: 660;
+}
+.passport-welcome {
+  margin: 18px 0 6px;
+}
+.passport-copy {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 8px 0 12px;
+  line-height: 1.5;
+}
+.passport-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+  margin-top: 12px;
+  line-height: 1.45;
+}
+.passport-privacy svg {
+  margin-top: 1px;
+}
+.passport-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 12px;
+  margin: 0 -8px;
+  padding: 0 6px 0 8px;
+}
+.passport-row:hover {
+  background: var(--hover);
+}
+.passport-row.chosen {
+  background: var(--selected);
+}
+.passport-row .icon {
+  color: var(--muted);
+  width: 38px;
+  height: 38px;
+}
+.passport-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.passport-path {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  padding: 11px 0;
+}
+.passport-row + .passport-row:not(.chosen) {
+  border-top: 1px solid var(--stroke);
+  border-radius: 0;
+}
+.passport-meta,
+.passport-route {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.passport-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.passport-meta b {
+  background: var(--selected);
+  color: var(--blue);
+  border-radius: 5px;
+  padding: 2px 5px;
+  font-size: 11px;
+}
+.passport-meta strong {
+  margin-left: auto;
+  color: var(--ink);
+}
+.passport-route {
+  font-size: 13.5px;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+}
+.passport-route span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.passport-route svg {
+  color: var(--muted);
+}
+.log-ride {
+  white-space: nowrap;
+  gap: 5px;
+}
+.dialog.logTrip,
+.dialog.railTicket {
+  margin: auto;
+  width: 402px;
+}
+.dialog.logTrip::backdrop,
+.dialog.railTicket::backdrop {
+  background: #04132775;
+  backdrop-filter: blur(4px);
+}
+.passport-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 13px;
+  background: var(--subtle);
+  color: var(--muted);
+  border-radius: 13px;
+}
+.passport-search:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+}
+.passport-search input {
+  outline: none;
+  flex: 1;
+  height: 46px;
+  font-size: 16px;
+  color: var(--ink);
+}
+.passport-form {
+  display: grid;
+  gap: 13px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.passport-form > label {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  min-width: 0;
+}
+.passport-form :is(select, input[type='date']) {
+  height: 43px;
+  width: 100%;
+  max-width: 100%;
+  background: var(--subtle);
+  color: var(--ink);
+  border-radius: 11px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 550;
+  border: 1px solid var(--border);
+}
+.passport-select select {
+  padding-right: 32px;
+  text-overflow: ellipsis;
+}
+.passport-form .wide,
+.passport-form .passport-privacy {
+  margin: 0;
+}
+.passport-estimate {
+  padding: 13px;
+  background: var(--hover);
+  border-radius: 13px;
+}
+.passport-estimate b {
+  letter-spacing: 0.02em;
+}
+.passport-estimate strong {
+  color: var(--blue);
+}
+.passport-estimate > span {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  margin-top: 3px;
+}
+.passport-form .remove:not(.primary),
+.passport-form [role='alert'] {
+  color: #ce412e;
+}
+[data-theme='dark'] .passport-form .remove:not(.primary),
+[data-theme='dark'] .passport-form [role='alert'] {
+  color: #ffac9a;
+}
+.passport-form .primary.remove {
+  background: #bc382c;
+}
+.rail-ticket {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 15px;
+  background: var(--subtle);
+}
+.passport-options {
+  margin: 0 0 12px;
+}
+.passport-options label:last-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 580;
+  cursor: pointer;
+}
+.passport-options input {
+  appearance: auto;
+  accent-color: var(--bright);
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 359px) {
+  .passport-cover {
+    padding: 10px 13px 12px;
+  }
+  .passport-cover.empty {
+    min-height: 112px;
+  }
+  .passport-cover > strong {
+    font-size: 30px;
+    margin: 2px 0;
+  }
+  .passport-longest {
+    font-size: 11px;
+    gap: 5px;
+    margin: 10px 0;
+  }
+  .passport-welcome {
+    margin-top: 10px;
+  }
+  .passport-copy {
+    font-size: 12px;
+    margin: 6px 0;
+  }
+  .passport-tools .delay-mode,
+  .passport-tools .exit-delay {
+    font-size: 12px;
+    padding: 0 9px;
+    gap: 5px;
+  }
+  .passport-actions :is(a, button) {
+    font-size: 12px;
+  }
+  .log-ride svg {
+    display: none;
+  }
+}

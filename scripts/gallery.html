@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0c2442" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fafbfe" media="(prefers-color-scheme: light)">
+<title>India by rail · Photo archive · FindTrainRealTime</title>
+<meta name="description" content="Explore {{total}} real photographs of Indian trains, stations and crossings. Find the service on the map, check a station board or take a scenic 3D ride.">
+<meta property="og:title" content="India by rail · FindTrainRealTime">
+<meta property="og:description" content="From the platforms of Mumbai to the sea bridge at Pamban. Explore {{total}} photographs and the routes behind them.">
+<meta property="og:image" content="/preview.png?v=2">
+<meta property="og:image:alt" content="An illustrated railway journey past seven Indian landmarks">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FindTrainRealTime">
+<link rel="icon" href="/radar.svg?v=2">
+<link rel="apple-touch-icon" href="/radar-180.png?v=2">
+<link rel="stylesheet" href="/brand/fonts.css">
+<link rel="stylesheet" href="/gallery.css">
+<script defer src="/gallery.js"></script>
+</head>
+<body>
+<header><a href="/" aria-label="FindTrainRealTime home"><picture>
+ <source media="(prefers-color-scheme: dark)" srcset="/brand/findtrainrealtime-dark.svg">
+ <img src="/brand/findtrainrealtime-light.svg" width="184" height="37" alt="FindTrainRealTime">
+</picture></a>
+<a href="/" class="map-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15"/></svg>Open map</a>
+</header>
+<main>
+ <div class="banner">
+   <img alt="" src="/photos/vb-sunset.jpg" fetchpriority="high">
+   <div class="intro"><span>Photo archive</span><h1>India by rail</h1>
+    <p>Explore {{total}} photographs from platforms, trains and the places in between.</p>
+   </div>
+   <a href="#vb-sunset" class="cover-credit" aria-label="View the cover photograph and its credits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h2l2-3h6l2 3h2q3 0 3 3v8q0 3-3 3H5q-3 0-3-3V9q0-3 3-3Z"/><circle cx="12" cy="13" r="4"/></svg>Photo credits</a>
+ </div>
+ <div class="toolbar" hidden>
+   <nav class="categories" aria-label="Photo categories">{{filters}}</nav>
+   <label class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+    <input type="search" placeholder="Search the archive" aria-label="Search the archive" autocomplete="off">
+   </label>
+ </div>
+ <div class="results" hidden><span role="status" aria-live="polite"></span><button type="button">Clear filters</button></div>
+ <section class="collection" aria-label="Photographs">
+{{photos}}
+ </section>
+ <footer id="credits">
+   <h2>About the archive</h2>
+   <p>These photographs come from <a href="https://commons.wikimedia.org/" rel="noreferrer">Wikimedia Commons</a>. Each has its own licence. Open any photograph to find the photographer, original file and reuse terms. FindTrainRealTime serves copies of the files and thumbnails and fits them into different frames on screen.</p>
+   <p>A photograph can show an earlier route, livery or locomotive. When the direction is uncertain we link both services. The photographers and railways do not endorse FindTrainRealTime.</p>
+   <a href="/">Back to the map →</a>
+ </footer>
+</main>
+<dialog aria-labelledby="caption">
+  <div class="lightbox">
+   <div class="controls">
+    <span class="counter"></span>
+    <button type="button" class="copy" aria-label="Copy photo link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 14 6-6M10 6l2-2c5-5 12 2 7 7l-2 2M14 18l-2 2c-5 5-12-2-7-7l2-2"/></svg><span>Copy link</span></button>
+    <button type="button" class="close" aria-label="Close photo" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+   </div>
+   <div class="stage"><img alt=""><button type="button" class="prev" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button type="button" class="next" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+   <div class="description">
+    <h2 id="caption" aria-live="polite"></h2><div class="journey"></div>
+    <div class="byline"></div>
+   </div>
+  </div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "datameet.json":"https://raw.githubusercontent.com/datameet/railways/master/stations.json",
+  "references/IR_Stations.parquet":"https://github.com/yashveeeeeeer/india-geodata/releases/download/infra/railways/IR_Stations.parquet",
+  "references/GatiShakti_Railway_stations.parquet":"https://github.com/yashveeeeeeer/india-geodata/releases/download/infra/railways/GatiShakti_Railway_stations.parquet",
+  "references/Dedicated.parquet":"https://github.com/yashveeeeeeer/india-geodata/releases/download/infra/railways/GatiShakti_Dedicated_Freight_Corridors.parquet",
+  "feeds/maharashtra.zip":"https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/maharashtra/mumbai/suburban-rail.zip",
+  "feeds/tamil-nadu.zip":"https://raw.githubusercontent.com/reclaimchennai/India_GTFS/main/tamil-nadu/chennai/suburban-rail-mrts.zip",
+  "tmp/pdfs/wrdn.pdf":"https://wr.indianrailways.gov.in/wr-view/HQ/Head%20Quarter/1777701123504-DN%20PTT%20W.E.F.%20%2001.05.2026.pdf",
+  "tmp/pdfs/wrup.pdf":"https://wr.indianrailways.gov.in/wr-view/HQ/Head%20Quarter/1777701192855-UP%20PTT%20W.E.F%2001.05.2026.pdf"
+}

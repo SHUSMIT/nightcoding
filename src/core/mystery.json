@@ -1,0 +1,166 @@
+[
+  {
+    "code": "CSMT",
+    "alt": "A stone dome flanked by pointed turrets, a clock and black-and-yellow taxis."
+  },
+  {
+    "code": "BAHL",
+    "alt": "Snow in front of a long red building with a row of peaked windows in its roof.",
+    "focus": "0% 36%",
+    "zoom": 1.78
+  },
+  {
+    "code": "MAS",
+    "alt": "A red clock tower with a steep white cap stands above rows of arches.",
+    "focus": "50% 40%",
+    "zoom": 1.22
+  },
+  {
+    "code": "DMV",
+    "alt": "A sweeping steel arch shelters a mural of dancers and a black-and-yellow kerb."
+  },
+  {
+    "code": "NGP",
+    "alt": "A black steam locomotive with a green cab is on display in front of a stone arcade.",
+    "focus": "50% 100%",
+    "zoom": 1.28
+  },
+  {
+    "code": "UAM",
+    "alt": "Tall columns support a portico on a low brick building with arched entrances."
+  },
+  {
+    "code": "PRYJ",
+    "alt": "Strips of golden light over the entrance reflect in pools of rain on the forecourt.",
+    "focus": "30% 45%",
+    "zoom": 1.68
+  },
+  {
+    "code": "HWH",
+    "alt": "A truss bridge rises just beyond a fan of tracks and parallel platform roofs."
+  },
+  {
+    "code": "MYS",
+    "alt": "A slender cream clock tower with a dark cap stands beside a decorative street light.",
+    "focus": "50% 1%",
+    "zoom": 1.62
+  },
+  {
+    "code": "CCG",
+    "alt": "A long white block with repeated balconies and square windows faces the road.",
+    "focus": "85% 30%",
+    "zoom": 1.48
+  },
+  {
+    "code": "SC",
+    "alt": "From the air you can see a wide sweep of tracks and the dense city on both sides."
+  },
+  {
+    "code": "BBS",
+    "alt": "Electric wires span several tracks, with a busy road running alongside.",
+    "focus": "42% 23%",
+    "zoom": 1.7
+  },
+  {
+    "code": "RKMP",
+    "alt": "A barrel-shaped roof arches over neat bands of blue glass and silver panels.",
+    "focus": "50% 0%",
+    "zoom": 1.94
+  },
+  {
+    "code": "CLT",
+    "alt": "A lattice footbridge frames a red locomotive and a line of passenger coaches."
+  },
+  {
+    "code": "DLI",
+    "alt": "A red tower above a long arcade of white pointed arches.",
+    "focus": "100% 75%",
+    "zoom": 2.65
+  },
+  {
+    "code": "YPR",
+    "alt": "A white train with a curved blue nose and a yellow train stand on adjacent tracks.",
+    "focus": "100% 50%",
+    "zoom": 1.42
+  },
+  {
+    "code": "RMM",
+    "alt": "A broad platform ends under a grey sky. Palms and a small water tower stand nearby."
+  },
+  {
+    "code": "UBL",
+    "alt": "A canopy shaped like a wing hangs from cables over the station entrance."
+  },
+  {
+    "code": "LKO",
+    "alt": "Red walls, white domed towers and a tall palm face a formal garden with a fountain."
+  },
+  {
+    "code": "GTL",
+    "alt": "Several red-and-yellow locomotives stand under a steel gantry.",
+    "focus": "100% 50%",
+    "zoom": 1.65
+  },
+  {
+    "code": "AGTL",
+    "alt": "A bright white upper balcony with a row of open arches and a low balustrade.",
+    "focus": "0% 50%",
+    "zoom": 2.95
+  },
+  {
+    "code": "SCI",
+    "alt": "A red-and-white platform edge, a footbridge and trees at a quiet station."
+  },
+  {
+    "code": "JBN",
+    "alt": "A blue and cream locomotive stands in front of blue glass and an intricate white screen."
+  },
+  {
+    "code": "NDLS",
+    "alt": "A round clock sits beside yellow supports and a vivid mural above the entrance.",
+    "focus": "100% 45%",
+    "zoom": 1.55
+  },
+  {
+    "code": "SA",
+    "alt": "A long geometric red-and-white building, with a hill rising in the distance."
+  },
+  {
+    "code": "BSB",
+    "alt": "A tall, white tapering spire sits beside a row of red-framed windows in the blue evening light.",
+    "focus": "0% 33%",
+    "zoom": 2.13
+  },
+  {
+    "code": "ERN",
+    "alt": "A tangle of tracks and power lines leads into the city under grey skies."
+  },
+  {
+    "code": "KCG",
+    "alt": "An ornate white dome tops a clock tower against grey skies.",
+    "focus": "45% 35%",
+    "zoom": 3.23
+  },
+  {
+    "code": "BYPL",
+    "alt": "An orange and black train on a curve beside a green hillside.",
+    "focus": "100% 46%",
+    "zoom": 1.66
+  },
+  {
+    "code": "BNCE",
+    "alt": "A weathered cream electric locomotive with a red stripe rounds a bend at the head of a passenger train.",
+    "focus": "39% 55%",
+    "zoom": 1.5
+  },
+  {
+    "code": "TCR",
+    "alt": "A terracotta roof supported by pillars, with two square towers beside it.",
+    "focus": "15% 45%",
+    "zoom": 1.48
+  },
+  {
+    "code": "UJN",
+    "alt": "Pink walls, patterned stone screens and an arched colonnade facing a courtyard."
+  }
+]

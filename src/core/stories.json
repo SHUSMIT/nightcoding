@@ -1,0 +1,761 @@
+{
+  "reviewed": "2026-12-17",
+  "sources": {
+    "terminus": {
+      "publisher": "UNESCO",
+      "url": "https://whc.unesco.org/en/list/945/"
+    },
+    "milestones": {
+      "publisher": "Ministry of Railways",
+      "url": "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=46428"
+    },
+    "mountain": {
+      "publisher": "UNESCO",
+      "url": "https://whc.unesco.org/en/list/944"
+    },
+    "museum": {
+      "publisher": "South Western Railway",
+      "url": "https://swr.indianrailways.gov.in/ministry/our-division/preview/711"
+    },
+    "coast": {
+      "publisher": "Konkan Railway",
+      "url": "https://konkanrailway.com/index.php/en/salient_features"
+    },
+    "sea": {
+      "publisher": "Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleseDetailm.aspx?PRID=2209199&lang=2&reg=3"
+    },
+    "valley": {
+      "publisher": "Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=158838&lang=2&reg=3"
+    },
+    "vande": {
+      "publisher": "Ministry of Railways",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1597181&lang=2&reg=48"
+    },
+    "south": {
+      "publisher": "Ministry of Railways",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1875134&lang=2&reg=48"
+    },
+    "vivek": {
+      "publisher": "Ministry of Railways",
+      "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=79294"
+    },
+    "gatimaan": {
+      "publisher": "Ministry of Railways",
+      "url": "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=138590"
+    },
+    "tejas": {
+      "publisher": "Ministry of Railways",
+      "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=161991"
+    },
+    "deccan": {
+      "publisher": "Ministry of Railways",
+      "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=179690"
+    },
+    "virarkars": {
+      "publisher": "Western Railway",
+      "url": "https://wr.indianrailways.gov.in/ministry/about-us"
+    },
+    "electric": {
+      "publisher": "Press Information Bureau",
+      "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/jan/doc202616752101.pdf#page=2"
+    },
+    "hubballi": {
+      "publisher": "Press Information Bureau",
+      "url": "https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1906166&lang=2&reg=48"
+    },
+    "queen": {
+      "publisher": "Press Information Bureau",
+      "url": "https://www.pib.gov.in/Pressreleaseshare.aspx?PRID=1771657&lang=2&reg=48"
+    },
+    "brahmaputra": {
+      "publisher": "New India Samachar",
+      "url": "https://newindiasamachar.pib.gov.in/WriteReadData/Magazine/2026/Mar/M202603011.pdf#page=22"
+    },
+    "delhi": {
+      "publisher": "Northern Railway",
+      "url": "https://nr.indianrailways.gov.in/ministry/our-division/preview/589"
+    },
+    "tripura": {
+      "publisher": "Ministry of Railways",
+      "url": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1557756&lang=2&reg=48"
+    },
+    "varanasi": {
+      "publisher": "Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1565155&lang=2&reg=48"
+    },
+    "bahl": {
+      "publisher": "Ministry of Railways",
+      "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=96793"
+    },
+    "dmv": {
+      "publisher": "Press Information Bureau",
+      "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/sep/doc2025913635401.pdf#page=2"
+    },
+    "ngp": {
+      "publisher": "Nagpur District",
+      "url": "https://nagpur.gov.in/entertainment-places/"
+    },
+    "pryj": {
+      "publisher": "North Central Railway",
+      "url": "https://ncr.indianrailways.gov.in/ministry/our-division/preview/181"
+    },
+    "ccg": {
+      "publisher": "Western Railway",
+      "url": "https://wr.indianrailways.gov.in/ministry/our-performance/preview/406"
+    },
+    "sc": {
+      "publisher": "Government of Telangana",
+      "url": "https://ecostat.telangana.gov.in/PDF/PUBLICATIONS/Socio_Economic_Outlook_2017.pdf#page=29"
+    },
+    "bbs": {
+      "publisher": "Ministry of Railways",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1953340&lang=2&reg=48"
+    },
+    "clt": {
+      "publisher": "Kozhikode Municipal Corporation",
+      "url": "https://kozhikodecorporation.lsgkerala.gov.in/system/files/2019-06/master-plan-kozhikode-corp-report_0.pdf#page=55"
+    },
+    "ypr": {
+      "publisher": "Rail Canvaz",
+      "url": "https://www.traintrackers.com/railcanvaz/Rail_Canvaz_Vol_6_No_1.pdf#page=80"
+    },
+    "lko": {
+      "publisher": "The Times of India",
+      "url": "https://timesofindia.indiatimes.com/city/lucknow/celebrating-250-years-of-heritage-the-timeless-splendor-of-charbagh-station/articleshow/123917796.cms"
+    },
+    "gtl": {
+      "publisher": "South Western Railway",
+      "url": "https://swr.indianrailways.gov.in/uploads/files/1585570469676-History%20of%20Southern%20Mahratta%20Railways-Final.pdf#page=24"
+    },
+    "sci": {
+      "publisher": "Raisen District",
+      "url": "https://raisen.nic.in/en/tourist-place/sanchi/"
+    },
+    "jbn": {
+      "publisher": "Press Information Bureau",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2290444&lang=1&reg=22"
+    },
+    "sa": {
+      "publisher": "Ministry of Railways",
+      "url": "https://rb.indianrailways.gov.in/uploads/directorate/eff_res/Gazette_notification/%288%29%2027.09.2007%20New%20Division%20Salem%28SR%29%2027.9.2007.pdf#page=2"
+    },
+    "ern": {
+      "publisher": "Ernakulam District",
+      "url": "https://ernakulam.nic.in/en/ernakulam-railway-station/"
+    },
+    "kcg": {
+      "publisher": "The Indian Express",
+      "url": "https://indianexpress.com/article/india/kacheguda-becomes-indias-first-energy-efficient-railway-station-4973897/"
+    },
+    "bypl": {
+      "publisher": "Press Information Bureau",
+      "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2022/jan/doc202213111201.pdf#page=10"
+    },
+    "bnce": {
+      "publisher": "The Times of India",
+      "url": "https://timesofindia.indiatimes.com/city/bengaluru/150-years-and-chugging-strong/articleshow/39442089.cms"
+    },
+    "tcr": {
+      "publisher": "Kerala Tourism",
+      "url": "https://www.keralatourism.org/1000festivals/assets/uploads/pdf/1530860318-0.pdf#page=3"
+    },
+    "ujn": {
+      "publisher": "Ministry of Railways",
+      "url": "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=137055"
+    },
+    "duronto": {
+      "publisher": "Ministry of Railways",
+      "url": "https://www.pib.gov.in/newsite/erelcontent.aspx?lang=2&reg=48&relid=62925"
+    }
+  },
+  "stories": [
+    {
+      "stations": [
+        "CSMT"
+      ],
+      "source": "terminus",
+      "text": "This station took a decade to build. Work on the stone turrets and great central dome began in 1878."
+    },
+    {
+      "stations": [
+        "HWH"
+      ],
+      "source": "milestones",
+      "text": "On 15 August 1854, the first passenger train in eastern India set out from Howrah for Hooghly."
+    },
+    {
+      "stations": [
+        "TNA"
+      ],
+      "source": "milestones",
+      "text": "Thane was the destination of India’s first passenger train. It left Bombay on 16 April 1853."
+    },
+    {
+      "stations": [
+        "BRC"
+      ],
+      "source": "milestones",
+      "text": "Vadodara became the railway’s classroom in 1952. That year Indian Railways set up its Railway Staff College in the city."
+    },
+    {
+      "stations": [
+        "UBL"
+      ],
+      "source": "hubballi",
+      "text": "Walk the length of Hubballi’s record platform and you’ll cover 1,507 metres. That’s nearly four laps of a running track."
+    },
+    {
+      "stations": [
+        "RKMP"
+      ],
+      "source": "queen",
+      "text": "The station takes its name from Rani Kamalapati, a queen of the Gond kingdom."
+    },
+    {
+      "stations": [
+        "MYS"
+      ],
+      "source": "museum",
+      "text": "Mysuru has its own rail museum. It opened in 1979 to save a piece of the steam era.",
+      "ride": "kaveri"
+    },
+    {
+      "stations": [
+        "UAM",
+        "MTP"
+      ],
+      "source": "mountain",
+      "text": "On the steepest part of the Nilgiri railway, a cog on the engine grips a toothed rail to climb the hillside.",
+      "train": "06171"
+    },
+    {
+      "stations": [
+        "KLK"
+      ],
+      "source": "mountain",
+      "text": "The railway up to Shimla shares a single UNESCO World Heritage listing with the hill lines to Darjeeling and Ooty."
+    },
+    {
+      "stations": [
+        "RMM"
+      ],
+      "source": "sea",
+      "text": "The railway to this island can lift a whole section of track 17 metres into the air to let ships pass.",
+      "ride": "pamban"
+    },
+    {
+      "stations": [
+        "RN"
+      ],
+      "source": "coast",
+      "text": "Just outside Ratnagiri, the railway disappears into Karbude tunnel for 6.5 km. It’s the longest of the Konkan line’s 91 tunnels.",
+      "train": "10103"
+    },
+    {
+      "stations": [
+        "HNA"
+      ],
+      "source": "coast",
+      "text": "At Honnavar the line crosses the Sharavati on a bridge more than two kilometres long, the longest on Konkan Railway."
+    },
+    {
+      "stations": [
+        "REAI",
+        "SINA"
+      ],
+      "source": "valley",
+      "text": "The line through Reasi crosses the Chenab on an arch. At Anji Khad, cables hold the bridge up instead.",
+      "ride": "chenab"
+    },
+    {
+      "stations": [
+        "VR"
+      ],
+      "source": "virarkars",
+      "text": "In 1867, Virar had one suburban train each way to Back Bay. It ran on steam.",
+      "ride": "vasai"
+    },
+    {
+      "stations": [
+        "CLA"
+      ],
+      "source": "electric",
+      "text": "India’s first electric train ran from Victoria Terminus to Kurla Harbour in 1925. Its overhead wires carried 1,500 volts."
+    },
+    {
+      "stations": [
+        "SVDK"
+      ],
+      "source": "vande",
+      "text": "In October 2019, Katra became the destination of India’s second Vande Bharat service.",
+      "train": "22439"
+    },
+    {
+      "stations": [
+        "SBC",
+        "MAS"
+      ],
+      "source": "south",
+      "text": "South India’s first Vande Bharat, between Mysuru and Chennai, was flagged off in Bengaluru in November 2022.",
+      "ride": "kaveri"
+    },
+    {
+      "stations": [
+        "PUNE"
+      ],
+      "source": "deccan",
+      "text": "Pune gave the Deccan Queen its name. The train took the city’s nickname when it began running in 1930.",
+      "train": "12123"
+    },
+    {
+      "stations": [
+        "CAPE"
+      ],
+      "source": "vivek",
+      "text": "When the Vivek Express launched, its route from Dibrugarh down to this end of India covered 4,286 km.",
+      "train": "22503"
+    },
+    {
+      "stations": [
+        "DBRG"
+      ],
+      "source": "brahmaputra",
+      "text": "Near Dibrugarh, trains and cars cross the Brahmaputra on the same 4.94 km bridge at Bogibeel."
+    },
+    {
+      "stations": [
+        "BSB"
+      ],
+      "source": "varanasi",
+      "text": "In 2019, an engine rolled out of Varanasi’s locomotive works as an electric. It had started life as a diesel."
+    },
+    {
+      "stations": [
+        "VGLJ"
+      ],
+      "source": "milestones",
+      "text": "Jhansi was the original destination of the first Shatabdi, which left New Delhi in 1988.",
+      "train": "12002"
+    },
+    {
+      "stations": [
+        "NZM",
+        "AGC"
+      ],
+      "source": "gatimaan",
+      "text": "The original Gatimaan timetable allowed just 100 minutes from Hazrat Nizamuddin to Agra Cantt.",
+      "train": "12050"
+    },
+    {
+      "stations": [
+        "NDLS"
+      ],
+      "source": "milestones",
+      "text": "The first Rajdhani connected New Delhi and Howrah in 1969. The first Shatabdi followed 19 years later, to Jhansi.",
+      "train": "12302"
+    },
+    {
+      "stations": [
+        "BAHL"
+      ],
+      "source": "bahl",
+      "text": "Of the 17.7 km from Banihal to Qazigund, 11.2 km are inside a single tunnel under the Pir Panjal mountains.",
+      "train": "74615"
+    },
+    {
+      "stations": [
+        "DMV"
+      ],
+      "source": "dmv",
+      "text": "For over a century Dimapur was Nagaland’s only railway station. The state got a second one at Shokhuvi in 2022."
+    },
+    {
+      "stations": [
+        "NGP"
+      ],
+      "source": "ngp",
+      "text": "The 1916 steam engine at Nagpur’s Narrow Gauge Rail Museum could manage just 25 km/h. Look for the royal carriage built in 1899, too."
+    },
+    {
+      "stations": [
+        "PRYJ"
+      ],
+      "source": "pryj",
+      "text": "The first train from here to Kanpur ran on 3 March 1859. The Howrah Rajdhani still connects the two cities.",
+      "train": "12301"
+    },
+    {
+      "stations": [
+        "CCG"
+      ],
+      "source": "ccg",
+      "text": "Trains used to go past Churchgate all the way to Colaba. When Colaba closed in 1930, Churchgate became the end of the suburban line.",
+      "train": "90021"
+    },
+    {
+      "stations": [
+        "SC"
+      ],
+      "source": "sc",
+      "text": "The first stretch of the Nizam’s railway opened in 1874. The line from Wadi to Secunderabad measured exactly 115¾ miles.",
+      "station": "WADI"
+    },
+    {
+      "stations": [
+        "BBS"
+      ],
+      "source": "bbs",
+      "text": "Three routes, one Rajdhani. In 2023 the Delhi train via Sambalpur got its Tejas coaches before the ones via Adra and Tata.",
+      "train": "20817"
+    },
+    {
+      "stations": [
+        "CLT"
+      ],
+      "source": "clt",
+      "text": "On 2 January 1888 this station opened as Calicut, the western end of the Madras Railway. You can still take the Chennai Mail east.",
+      "train": "12602"
+    },
+    {
+      "stations": [
+        "YPR"
+      ],
+      "source": "ypr",
+      "text": "The Howrah Duronto called Yesvantpur home from 2009. In 2022 it moved across Bengaluru to Sir M. Visvesvaraya Terminal.",
+      "train": "12246"
+    },
+    {
+      "stations": [
+        "LKO"
+      ],
+      "source": "lko",
+      "text": "Charbagh means “four gardens”. The station takes its name from gardens laid out here by Nawab Asaf-ud-Daula."
+    },
+    {
+      "stations": [
+        "GTL"
+      ],
+      "source": "gtl",
+      "text": "In 1887 the rails between Guntakal and Ballari moved closer together. The railway converted the line from broad gauge to metre gauge.",
+      "train": "16592"
+    },
+    {
+      "stations": [
+        "SCI"
+      ],
+      "source": "sci",
+      "text": "On the hill at Sanchi stands one of India’s oldest stone buildings. Emperor Ashoka commissioned the Great Stupa."
+    },
+    {
+      "stations": [
+        "JBN"
+      ],
+      "source": "jbn",
+      "text": "The broad-gauge line linking Jogbani with Biratnagar in Nepal opened in June 2023. It carries freight across the border."
+    },
+    {
+      "stations": [
+        "SA"
+      ],
+      "source": "sa",
+      "text": "When Salem became a railway division in 2007, it inherited a mountain line. Follow it up to Udagamandalam, better known as Ooty.",
+      "station": "UAM"
+    },
+    {
+      "stations": [
+        "ERN"
+      ],
+      "source": "ern",
+      "text": "Kochi has two Ernakulam stations. Town is in the north of the city and Junction is in the south.",
+      "station": "ERS"
+    },
+    {
+      "stations": [
+        "KCG"
+      ],
+      "source": "kcg",
+      "text": "When Kacheguda went LED, the station replaced 1,312 lights. Its energy makeover also included 370 ceiling fans."
+    },
+    {
+      "stations": [
+        "BYPL"
+      ],
+      "source": "bypl",
+      "text": "In 2011 the whole Bengaluru Metro fit on one short line. It ran 6.7 km from Baiyappanahalli to MG Road, with six stations."
+    },
+    {
+      "stations": [
+        "BNCE"
+      ],
+      "source": "bnce",
+      "text": "One stop west on 66512 is Bengaluru Cantt. The city’s first train, the steam-powered Bangalore Mail, set off from there in 1864.",
+      "train": "66512"
+    },
+    {
+      "stations": [
+        "TCR"
+      ],
+      "source": "tcr",
+      "text": "At Thrissur Pooram two groups swap brightly coloured parasols in a contest called Kudamattom, all from the backs of elephants."
+    },
+    {
+      "stations": [
+        "UJN"
+      ],
+      "source": "ujn",
+      "text": "For the 2016 Simhastha festival, Ujjain station gained a new entrance on the Neel Ganga Colony side and a footbridge at the Bhopal end."
+    },
+    {
+      "trains": [
+        "12301",
+        "12302"
+      ],
+      "via": [
+        "HWH",
+        "NDLS"
+      ],
+      "source": "milestones",
+      "text": "The Rajdhani story began on this very route, between Howrah and New Delhi, in 1969."
+    },
+    {
+      "trains": [
+        "12123",
+        "12124"
+      ],
+      "via": [
+        "PUNE",
+        "CSMT"
+      ],
+      "source": "deccan",
+      "text": "One of the original seven-coach sets wore silver and scarlet. The other was royal blue with gold stripes."
+    },
+    {
+      "trains": [
+        "12001",
+        "12002"
+      ],
+      "via": [
+        "NDLS",
+        "VGLJ"
+      ],
+      "source": "milestones",
+      "text": "In 1988 the first Shatabdi ran from Delhi to Jhansi. Today Jhansi is a stop on the way to Bhopal.",
+      "station": "VGLJ"
+    },
+    {
+      "trains": [
+        "12049",
+        "12050"
+      ],
+      "via": [
+        "NZM",
+        "AGC"
+      ],
+      "source": "gatimaan",
+      "text": "Gatimaan’s first regular timetable in 2016 read 08:10 from Delhi and 09:50 into Agra. That was the entire trip."
+    },
+    {
+      "trains": [
+        "22435",
+        "22436"
+      ],
+      "via": [
+        "NDLS",
+        "BSB"
+      ],
+      "source": "vande",
+      "text": "This was the first Vande Bharat route. The inaugural train left New Delhi for Varanasi on 15 February 2019."
+    },
+    {
+      "trains": [
+        "22439",
+        "22440"
+      ],
+      "via": [
+        "NDLS",
+        "SVDK"
+      ],
+      "source": "vande",
+      "text": "This was only the second Vande Bharat route in India. The first ran to Varanasi earlier the same year, in 2019.",
+      "train": "22436"
+    },
+    {
+      "trains": [
+        "26401",
+        "26402"
+      ],
+      "via": [
+        "REAI",
+        "SINA"
+      ],
+      "source": "valley",
+      "text": "The railway crosses the Chenab 359 metres above the river. Try the side view to see the steel arch below the train.",
+      "ride": "chenab"
+    },
+    {
+      "trains": [
+        "20607",
+        "20608"
+      ],
+      "via": [
+        "MYS",
+        "MAS"
+      ],
+      "source": "south",
+      "text": "When it first ran in November 2022, this was the fifth Vande Bharat in India and the first in the south.",
+      "ride": "kaveri"
+    },
+    {
+      "trains": [
+        "22503",
+        "22504"
+      ],
+      "via": [
+        "CAPE",
+        "DBRG"
+      ],
+      "source": "vivek",
+      "text": "The Vivek Express set off on its first 4,286 km trip on 19 November 2011, from Dibrugarh to the tip of India."
+    },
+    {
+      "trains": [
+        "22119",
+        "22120"
+      ],
+      "via": [
+        "CSMT",
+        "KRMI"
+      ],
+      "source": "tejas",
+      "text": "This Tejas originally finished its trip at Karmali in Goa. Its inaugural run in May 2017 carried the number 02119.",
+      "ride": "mandovi"
+    },
+    {
+      "trains": [
+        "12245",
+        "12246"
+      ],
+      "via": [
+        "SMVB",
+        "RU",
+        "BBS",
+        "HWH"
+      ],
+      "source": "ypr",
+      "text": "This Duronto once ran from Howrah to Yesvantpur. On 10 August 2022 it switched to Bengaluru’s new terminal at SMVT.",
+      "station": "YPR"
+    },
+    {
+      "trains": [
+        "12213",
+        "12214"
+      ],
+      "via": [
+        "YPR",
+        "SC",
+        "NGP",
+        "DEE"
+      ],
+      "source": "duronto",
+      "text": "The 2010 railway budget proposed ten pairs of Durontos. A weekly train between Yesvantpur and Delhi was on the list.",
+      "station": "YPR"
+    },
+    {
+      "trains": [
+        "20817",
+        "20818"
+      ],
+      "via": [
+        "BBS",
+        "ANGL",
+        "SBPY",
+        "NDLS"
+      ],
+      "source": "bbs",
+      "text": "On 19 August 2023, the Sambalpur route became the first of the three Bhubaneswar Rajdhani routes to get Tejas coaches.",
+      "station": "BBS"
+    },
+    {
+      "via": [
+        "BAHL",
+        "QG"
+      ],
+      "source": "bahl",
+      "text": "For nearly two thirds of the 17.7 km between Banihal and Qazigund, the train is inside one long tunnel under the Pir Panjal range.",
+      "station": "BAHL"
+    },
+    {
+      "via": [
+        "MTP",
+        "ONR",
+        "UAM"
+      ],
+      "source": "mountain",
+      "text": "A third, toothed rail helps the engine up the Nilgiri slopes. A gear under the locomotive meshes with it as the train climbs.",
+      "station": "UAM"
+    },
+    {
+      "via": [
+        "RMM"
+      ],
+      "source": "sea",
+      "text": "The middle of the Pamban bridge rises like a lift. A 72.5 metre section of track moves up to make room for ships.",
+      "ride": "pamban"
+    },
+    {
+      "via": [
+        "CHI",
+        "RN",
+        "MAO"
+      ],
+      "source": "coast",
+      "text": "Near Ratnagiri, Karbude tunnel keeps this railway underground for 6.5 km. It’s the longest tunnel on the Konkan line.",
+      "ride": "mandovi"
+    },
+    {
+      "via": [
+        "BVI",
+        "VR"
+      ],
+      "local": true,
+      "source": "virarkars",
+      "text": "Steam trains first linked Virar and Back Bay in 1867. The original suburban timetable had just one trip each way.",
+      "ride": "vasai"
+    },
+    {
+      "via": [
+        "CSMT",
+        "CLA"
+      ],
+      "local": true,
+      "source": "electric",
+      "text": "Electric trains made their Indian debut on a trip from this Mumbai terminus to Kurla Harbour in 1925.",
+      "station": "CLA"
+    },
+    {
+      "via": [
+        "SVDK",
+        "REAI"
+      ],
+      "source": "valley",
+      "text": "The bridge at Anji Khad was the first in India to carry a railway on a cable-stayed deck.",
+      "station": "REAI"
+    },
+    {
+      "stations": [
+        "DLI"
+      ],
+      "text": "Old Delhi station was painted red to echo two neighbours, the Red Fort and Jama Masjid.",
+      "source": "delhi"
+    },
+    {
+      "stations": [
+        "AGTL"
+      ],
+      "text": "The Tripura Sundari Express set off from here for New Delhi on its first run on 31 July 2016.",
+      "source": "tripura"
+    }
+  ]
+}

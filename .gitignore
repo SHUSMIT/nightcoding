@@ -1,7 +1,63 @@
+# Dependencies, build output and local caches
 node_modules/
-.nightwatch/
-.env
-.env.*
-!.env.example
-runs/*.tmp
+dist/
+.cache/
+.vite/
+.venv/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+*.log
+*.tsbuildinfo
 coverage/
+test-results/
+playwright-report/
+.DS_Store
+._*
+.idea/
+.vscode/
+.codex/
+.agents/
+.nightwatch/
+.omega/
+
+# Credentials and deployment state
+.env*
+!.env.example
+.dev.vars*
+.npmrc
+*.pem
+*.p12
+*.pfx
+*.key
+*.tfstate*
+.vercel/
+.wrangler/
+/wrangler.jsonc
+/wrangler.toml
+/wrangler.json
+
+# Generated or private local material
+*.blend
+*.blend[0-9]*
+/docs/launch/
+/docs/*.zip
+/scripts/launch-*.mjs
+/release/
+/Night Shift_ Build AI agents that work while you sleep _ WeMakeDevs.pdf
+
+# Large map extracts generated or installed separately
+/public/data/india.geojson
+/public/data/borders.geojson
+/public/data/states.geojson
+/public/data/boundaries.bin
+/public/data/neighbours.bin
+/public/data/neighbours.json
+/src/overview.json
+/Outline_of_India/
+/Outline_of_India.rar
+*.osm.pbf
+
+# Full-size export images are local; preserve the fleet diagram used by docs
+/docs/rides/*.png
+!/docs/rides/fleet.png

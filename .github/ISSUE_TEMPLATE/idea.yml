@@ -1,0 +1,16 @@
+name: Feature idea
+description: Suggest an improvement to the experience.
+title: "[Idea] "
+body:
+  - type: textarea
+    id: use
+    attributes:
+      label: What would you like to do on FindTrainRealTime?
+      description: A short example involving a train, route or station is useful.
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: Where would you expect to find it?
+      description: Describe a small version that would work on a phone. Include a source for any new data it would need.

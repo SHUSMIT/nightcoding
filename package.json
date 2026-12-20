@@ -1,14 +1,54 @@
 {
-  "name": "nightcoding-dependency-watch",
-  "version": "0.1.0",
+  "name": "findtrainrealtime",
+  "description": "Explore Indian Railways on an interactive map and ride the routes in 3D.",
+  "license": "MIT",
   "private": true,
+  "version": "0.1.0",
   "type": "module",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=24"
   },
   "scripts": {
-    "nightwatch": "node src/nightwatch.mjs",
-    "check": "node --check src/nightwatch.mjs && node --check src/workflow.mjs",
-    "sonar": "sonar-scanner"
+    "setup:map": "node scripts/setup-map.mjs",
+    "dev": "node scripts/setup-map.mjs --check && vite",
+    "build": "node scripts/setup-map.mjs --check && npm run typecheck && vite build && node scripts/keep-assets.mjs",
+    "publish:site": "npx wrangler@4.171.0 deploy --config wrangler.jsonc && node scripts/keep-assets.mjs --published",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "check": "npm test && npm run build",
+    "check:public": "node scripts/check-public.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:interactions": "node tests/interactions.mjs",
+    "test:features": "node tests/features.mjs",
+    "brand": "node scripts/brand-assets.mjs",
+    "credits": "node scripts/photo-credits.mjs",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"api/**/*.ts\" \"tests/*.mjs\" \"scripts/*.mjs\" vite.config.ts",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"api/**/*.ts\" \"tests/*.mjs\" \"scripts/*.mjs\" vite.config.ts",
+    "nightwatch": "node src/nightwatch.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@mapbox/vector-tile": "^3.0.0",
+    "lucide-react": "^1.92.0",
+    "maplibre-gl": "^6.22.0",
+    "pbf": "^5.2.1",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@maplibre/geojson-vt": "7.0.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "jsqr": "^1.4.0",
+    "playwright": "^1.66.0",
+    "prettier": "3.10.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
   }
 }

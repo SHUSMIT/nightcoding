@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0c2442" />
+    <link rel="icon" href="/radar.svg?v=2" type="image/svg+xml" />
+    <link rel="stylesheet" href="/brand/fonts.css" />
+    <title>FindTrainRealTime · Page not found</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 20px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        background: #eef5fb;
+        color: #0c2442;
+        font:
+          16px/1.5 Inter,
+          system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(100%, 490px);
+        overflow: hidden;
+        border-radius: 25px;
+        background: white;
+        box-shadow:
+          0 16px 70px #1b3a6019,
+          0 0 0 1px #1639630d;
+      }
+      picture img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 2.25;
+        object-fit: cover;
+      }
+      .mark {
+        display: block;
+        width: 207px;
+        margin: 23px auto 24px auto;
+      }
+      h1 {
+        font-family: Manrope, Inter, sans-serif;
+        font-weight: 780;
+        font-size: clamp(25px, 6vw, 33px);
+        letter-spacing: -0.05em;
+        line-height: 1.2;
+        margin: 0 0 9px;
+      }
+      p {
+        color: #486483;
+        margin: 0 25px 22px;
+        font-size: 15px;
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 660;
+        font-size: 15px;
+        color: white;
+        background: #0964dc;
+        text-decoration: none;
+        min-height: 48px;
+        padding: 0 21px;
+        border-radius: 14px;
+        margin-bottom: 30px;
+      }
+      a:hover {
+        background: #084fb1;
+      }
+      a:focus-visible {
+        outline: 3px solid #ff7f27;
+        outline-offset: 3px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #08182c;
+          color: #f5faff;
+        }
+        main {
+          background: #14263c;
+          box-shadow: 0 20px 65px #02071477;
+        }
+        p {
+          color: #b2c7df;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="/art/india-map-night.jpg" />
+        <img src="/art/india-map.jpg" alt="" />
+      </picture>
+      <picture class="mark">
+        <source media="(prefers-color-scheme: dark)" srcset="/brand/findtrainrealtime-dark.svg" />
+        <img
+          src="/brand/findtrainrealtime-light.svg"
+          alt="FindTrainRealTime"
+          style="aspect-ratio: 348/70; object-fit: contain"
+        />
+      </picture>
+      <h1>Wrong platform</h1>
+      <p>We couldn’t find this page. You can search for a train or station on the map.</p>
+      <a href="/">Open the map <span aria-hidden="true">→</span></a>
+    </main>
+  </body>
+</html>

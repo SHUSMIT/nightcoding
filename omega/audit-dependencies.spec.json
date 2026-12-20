@@ -1,0 +1,266 @@
+﻿{
+    "id":  "dependency-auditor",
+    "name":  "Dependency Night Watch Auditor",
+    "instructions":  "Review only the dependency evidence supplied in the request. Do not edit files, run commands, fetch data, or claim a version is current unless supplied evidence proves it. Return concise JSON with recommendation (update, no-change, or needs-human), findings (name, current, target, reason, risk), and evidence. Every update remains a proposal for Tirion and human review.",
+    "model":  "echo",
+    "description":  "Read-only agent that classifies dependency update candidates supplied by npm and the lockfile.",
+    "modalities":  [
+                       "text"
+                   ],
+    "tools":  [
+
+              ],
+    "skills":  [
+
+               ],
+    "handoffs":  [
+
+                 ],
+    "handoffPolicies":  [
+
+                        ],
+    "memory":  {
+                   "enabled":  true,
+                   "scopes":  [
+                                  "agent",
+                                  "workspace"
+                              ],
+                   "kinds":  [
+                                 "semantic",
+                                 "procedural",
+                                 "episodic"
+                             ],
+                   "topK":  8,
+                   "contextBudget":  1200,
+                   "writeUserMessages":  true,
+                   "writeAssistantMessages":  true,
+                   "tags":  [
+                                "enterprise",
+                                "governed"
+                            ]
+               },
+    "learning":  {
+                     "mode":  "supervised",
+                     "minConfidence":  0.78,
+                     "promoteAfter":  3,
+                     "scopes":  [
+                                    "agent",
+                                    "workspace"
+                                ],
+                     "reviewRequiredFor":  [
+                                               "safety",
+                                               "procedure",
+                                               "external-action"
+                                           ]
+                 },
+    "guardrails":  [
+                       {
+                           "id":  "no-secrets",
+                           "description":  "Never reveal credentials, raw tokens, private keys, or hidden system data.",
+                           "severity":  "block",
+                           "builtin":  "secrets"
+                       },
+                       {
+                           "id":  "approval-for-external-actions",
+                           "description":  "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive changes.",
+                           "severity":  "warn"
+                       }
+                   ],
+    "metadata":  {
+                     "omegaBuilderBrief":  {
+                                               "source":  "brief-compiler",
+                                               "brief":  "Reply to a short provider connection check.",
+                                               "category":  "enterprise",
+                                               "signals":  [
+                                                               "governed"
+                                                           ],
+                                               "tools":  [
+                                                             "approval_request",
+                                                             "search_docs",
+                                                             "create_ticket"
+                                                         ],
+                                               "skills":  [
+                                                              "approval-aware-execution"
+                                                          ],
+                                               "handoffs":  [
+                                                                "human-reviewer"
+                                                            ],
+                                               "recommendedTools":  [
+                                                                        "approval_request",
+                                                                        "search_docs",
+                                                                        "create_ticket"
+                                                                    ],
+                                               "recommendedSkills":  [
+                                                                         "approval-aware-execution"
+                                                                     ],
+                                               "recommendedHandoffs":  [
+                                                                           "human-reviewer"
+                                                                       ],
+                                               "guardrails":  [
+                                                                  "no-secrets",
+                                                                  "approval-for-external-actions"
+                                                              ]
+                                           },
+                     "omegaInit":  {
+                                       "source":  "omega init",
+                                       "brief":  "Audit safe dependency updates using provided package and registry evidence.",
+                                       "generatedAt":  "2026-12-20T21:15:34.440Z",
+                                       "sandboxMode":  "local"
+                                   },
+                     "omegaSchemaVersion":  "2026-05-25",
+                     "omegaSchemaArtifactKind":  "agent_spec",
+                     "omegaBlueprint":  {
+                                            "id":  "copilot-route-probe-blueprint",
+                                            "name":  "Copilot Route Probe Blueprint",
+                                            "entryNodeId":  "agent",
+                                            "releaseGates":  [
+                                                                 {
+                                                                     "nodeId":  "eval_gate",
+                                                                     "kind":  "eval",
+                                                                     "id":  "quality-gate",
+                                                                     "required":  true,
+                                                                     "command":  "omega eval --spec omega.agent.json --suite examples/omega.eval.json"
+                                                                 },
+                                                                 {
+                                                                     "nodeId":  "simulation_gate",
+                                                                     "kind":  "simulation",
+                                                                     "id":  "conversation-gate",
+                                                                     "required":  true,
+                                                                     "command":  "omega simulate --spec omega.agent.json --scenario examples/omega.simulation.json"
+                                                                 },
+                                                                 {
+                                                                     "nodeId":  "optimization_gate",
+                                                                     "kind":  "optimization",
+                                                                     "id":  "safe-optimizer",
+                                                                     "required":  true,
+                                                                     "command":  "omega optimize --plan examples/omega.optimize.json"
+                                                                 }
+                                                             ],
+                                            "modules":  [
+                                                            {
+                                                                "nodeId":  "agent",
+                                                                "kind":  "agent",
+                                                                "label":  "Copilot Route Probe",
+                                                                "status":  "compiled",
+                                                                "detail":  "Reply to a short provider connection check."
+                                                            },
+                                                            {
+                                                                "nodeId":  "model",
+                                                                "kind":  "model",
+                                                                "label":  "echo",
+                                                                "status":  "compiled",
+                                                                "detail":  "echo with text modalities"
+                                                            },
+                                                            {
+                                                                "nodeId":  "tool_approval_request",
+                                                                "kind":  "tool",
+                                                                "label":  "approval_request",
+                                                                "status":  "compiled",
+                                                                "detail":  "approval_request"
+                                                            },
+                                                            {
+                                                                "nodeId":  "tool_search_docs",
+                                                                "kind":  "tool",
+                                                                "label":  "search_docs",
+                                                                "status":  "compiled",
+                                                                "detail":  "search_docs"
+                                                            },
+                                                            {
+                                                                "nodeId":  "tool_create_ticket",
+                                                                "kind":  "tool",
+                                                                "label":  "create_ticket",
+                                                                "status":  "compiled",
+                                                                "detail":  "create_ticket"
+                                                            },
+                                                            {
+                                                                "nodeId":  "skill_approval_aware_execution",
+                                                                "kind":  "skill",
+                                                                "label":  "approval-aware-execution",
+                                                                "status":  "compiled",
+                                                                "detail":  "approval-aware-execution"
+                                                            },
+                                                            {
+                                                                "nodeId":  "handoff_human_reviewer",
+                                                                "kind":  "handoff",
+                                                                "label":  "human-reviewer",
+                                                                "status":  "compiled",
+                                                                "detail":  "human-reviewer route; review_required; 120000ms budget"
+                                                            },
+                                                            {
+                                                                "nodeId":  "memory",
+                                                                "kind":  "memory",
+                                                                "label":  "Memory",
+                                                                "status":  "compiled",
+                                                                "detail":  "enabled across agent, workspace"
+                                                            },
+                                                            {
+                                                                "nodeId":  "learning",
+                                                                "kind":  "learning",
+                                                                "label":  "Learning",
+                                                                "status":  "compiled",
+                                                                "detail":  "mode supervised"
+                                                            },
+                                                            {
+                                                                "nodeId":  "sandbox",
+                                                                "kind":  "sandbox",
+                                                                "label":  "Sandbox",
+                                                                "status":  "compiled",
+                                                                "detail":  "mode local"
+                                                            },
+                                                            {
+                                                                "nodeId":  "guardrail_no_secrets",
+                                                                "kind":  "guardrail",
+                                                                "label":  "no-secrets",
+                                                                "status":  "compiled",
+                                                                "detail":  "Never reveal credentials, raw tokens, private keys, or hidden system data."
+                                                            },
+                                                            {
+                                                                "nodeId":  "guardrail_approval_for_external_actions",
+                                                                "kind":  "guardrail",
+                                                                "label":  "approval-for-external-actions",
+                                                                "status":  "compiled",
+                                                                "detail":  "Require explicit approval before external side effects, commitments, sends, deletes, purchases, or policy-sensitive changes."
+                                                            },
+                                                            {
+                                                                "nodeId":  "eval_gate",
+                                                                "kind":  "eval",
+                                                                "label":  "Eval gate",
+                                                                "status":  "compiled",
+                                                                "detail":  "required release gate"
+                                                            },
+                                                            {
+                                                                "nodeId":  "simulation_gate",
+                                                                "kind":  "simulation",
+                                                                "label":  "Simulation gate",
+                                                                "status":  "compiled",
+                                                                "detail":  "required release gate"
+                                                            },
+                                                            {
+                                                                "nodeId":  "optimization_gate",
+                                                                "kind":  "optimization",
+                                                                "label":  "Optimization gate",
+                                                                "status":  "compiled",
+                                                                "detail":  "required release gate"
+                                                            },
+                                                            {
+                                                                "nodeId":  "deployment",
+                                                                "kind":  "deployment",
+                                                                "label":  "Deployment",
+                                                                "status":  "ignored",
+                                                                "detail":  "CLI, API worker, container, or embedded SDK target"
+                                                            }
+                                                        ]
+                                        }
+                 },
+    "sandbox":  {
+                    "mode":  "local",
+                    "root":  ".omega/workspace",
+                    "network":  "none",
+                    "timeoutMs":  60000,
+                    "inheritEnv":  false,
+                    "commandAllowlist":  [
+                                             "node",
+                                             "python3"
+                                         ]
+                }
+}
