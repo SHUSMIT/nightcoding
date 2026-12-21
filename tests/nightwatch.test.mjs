@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -20,6 +20,31 @@ async function events() {
     .split(/\r?\n/)
     .filter(Boolean)
     .map((line) => JSON.parse(line))
+}
+
+async function generateMorningReport(t, recordedEvents) {
+  const rootDir = await mkdtemp(join(tmpdir(), 'nightwatch-report-test-'))
+  t.after(() => rm(rootDir, { recursive: true, force: true }))
+  const runsDirectory = join(rootDir, 'runs')
+  await mkdir(runsDirectory, { recursive: true })
+  await writeFile(
+    join(runsDirectory, 'events.jsonl'),
+    `${recordedEvents.map((event) => JSON.stringify(event)).join('\n')}\n`,
+    'utf8',
+  )
+
+  let nowCalls = 0
+  await main({
+    durationHours: 0.00001,
+    intervalMinutes: 1,
+    rootDir,
+    runsDirectory,
+    now: () => (nowCalls++ === 0 ? 0 : 100),
+    sleep: async () => {},
+    execute: async () => ({ status: 'passed' }),
+  })
+
+  return readFile(join(runsDirectory, 'morning-report.md'), 'utf8')
 }
 
 test('Night Watch caps waits at the remaining deadline', () => {
@@ -223,4 +248,111 @@ test('Sonar gate statuses are mapped to run-log labels', async (t) => {
     qualityGate: 'unknown',
     httpStatus: 503,
   })
+})
+
+test('Morning report includes the latest cycle evidence and labels dependency updates as proposals', async (t) => {
+  const startedAt = new Date(Date.now() - 60_000).toISOString()
+  const report = await generateMorningReport(t, [
+    { type: 'process.started', at: startedAt },
+    { type: 'cycle.started', at: startedAt, cycleId: 'cycle-1', resumed: false },
+    {
+      type: 'omega.audit',
+      cycleId: 'cycle-1',
+      status: 'completed',
+      evidence: { outdated: { example: { current: '1.0.0', latest: '2.0.0' } } },
+    },
+    { type: 'omega.review', cycleId: 'cycle-1', status: 'completed' },
+    {
+      type: 'tirion.review',
+      cycleId: 'cycle-1',
+      output: JSON.stringify({ recommendation: 'update' }),
+    },
+    {
+      type: 'step.completed',
+      cycleId: 'cycle-1',
+      step: 'checks',
+      result: { status: 'passed' },
+    },
+    {
+      type: 'step.completed',
+      cycleId: 'cycle-1',
+      step: 'sonar',
+      result: {
+        status: 'checked',
+        qualityGate: 'passed',
+        conditions: [
+          { metricKey: 'new_coverage', status: 'OK', actualValue: '91.3', errorThreshold: '80' },
+        ],
+      },
+    },
+    { type: 'cycle.completed', at: startedAt, cycleId: 'cycle-1' },
+  ])
+
+  assert.match(report, /- Cycle: cycle-1/)
+  assert.match(report, /- Omega audit: completed/)
+  assert.match(report, /- Omega review: completed/)
+  assert.match(report, /- Tirion review: completed; decision: update/)
+  assert.match(report, /- Project checks: passed/)
+  assert.match(report, /- SonarQube quality gate: passed/)
+  assert.match(report, /new_coverage: OK \(actual: 91\.3, threshold: 80\)/)
+  assert.match(report, /example: 1\.0\.0 -> 2\.0\.0 \(proposal\)/)
+  assert.match(report, /none recorded; this workflow is advisory and read-only/)
+})
+
+test('Morning report reports not-computed Sonar for the latest cycle instead of an older pass', async (t) => {
+  const report = await generateMorningReport(t, [
+    { type: 'cycle.started', cycleId: 'cycle-1' },
+    {
+      type: 'step.completed',
+      cycleId: 'cycle-1',
+      step: 'sonar',
+      result: { status: 'checked', qualityGate: 'passed' },
+    },
+    { type: 'cycle.completed', cycleId: 'cycle-1' },
+    { type: 'cycle.started', cycleId: 'cycle-2' },
+    {
+      type: 'step.completed',
+      cycleId: 'cycle-2',
+      step: 'sonar',
+      result: { status: 'checked', qualityGate: 'not-computed', sonarStatus: 'NONE' },
+    },
+    { type: 'cycle.completed', cycleId: 'cycle-2' },
+  ])
+
+  assert.match(report, /- Cycle: cycle-2/)
+  assert.match(report, /- SonarQube quality gate: not-computed/)
+  assert.doesNotMatch(report, /SonarQube quality gate: passed/)
+})
+
+test('Morning report does not reuse an older Sonar result when the latest cycle has none', async (t) => {
+  const report = await generateMorningReport(t, [
+    { type: 'cycle.started', cycleId: 'cycle-1' },
+    {
+      type: 'step.completed',
+      cycleId: 'cycle-1',
+      step: 'sonar',
+      result: { status: 'checked', qualityGate: 'passed' },
+    },
+    { type: 'cycle.completed', cycleId: 'cycle-1' },
+    { type: 'cycle.started', cycleId: 'cycle-2' },
+    { type: 'cycle.completed', cycleId: 'cycle-2' },
+  ])
+
+  assert.match(
+    report,
+    /- SonarQube quality gate: unavailable \(no Sonar result recorded for the latest cycle\)/,
+  )
+})
+
+test('Morning report shows failed steps and does not infer a Tirion decision from malformed output', async (t) => {
+  const report = await generateMorningReport(t, [
+    { type: 'cycle.started', cycleId: 'cycle-1' },
+    { type: 'tirion.review', cycleId: 'cycle-1', output: 'recommendation: update {broken json' },
+    { type: 'step.failed', cycleId: 'cycle-1', step: 'checks', message: 'typecheck failed' },
+    { type: 'cycle.completed', cycleId: 'cycle-1' },
+  ])
+
+  assert.match(report, /- Tirion review: completed; decision: unparsed/)
+  assert.match(report, /checks \(cycle cycle-1\): typecheck failed/)
+  assert.match(report, /Review the failed steps listed below/)
 })

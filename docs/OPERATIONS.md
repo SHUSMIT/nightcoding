@@ -31,5 +31,8 @@ not evidence of a passing gate.
 ## Morning report
 
 The final run report is generated from the append-only event log and includes
-completed cycles, proposed updates, check results, recoveries, failures, and
-the final Sonar gate state. Empty sections remain explicitly empty.
+run duration, completed cycles, recoveries, latest-cycle audit and review
+statuses, dependency proposals, project checks, Sonar gate conditions, failures,
+and actions for the operator. Proposals are not applied automatically. A
+missing Sonar result is reported as unavailable rather than borrowing an older
+cycle's gate state.

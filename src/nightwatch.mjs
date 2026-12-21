@@ -303,22 +303,143 @@ export async function findEvent(type, cycleId) {
 }
 
 async function writeMorningReport(eventLogPath, runsDirectory) {
-  const rows = (await readFile(eventLogPath, 'utf8')).trim().split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
-  const cycles = rows.filter((row) => row.type === 'cycle.completed').length;
-  const resumes = rows.filter((row) => row.type === 'cycle.started' && row.resumed).length;
-  const failed = rows.filter((row) => row.type === 'step.failed').length;
-  const gates = rows.filter((row) => row.type === 'step.completed' && row.step === 'sonar').map((row) => row.result?.qualityGate ?? 'unknown');
-  const latestGate = gates.at(-1) ?? 'unknown';
+  const raw = (await readFile(eventLogPath, 'utf8')).trim();
+  const rows = raw ? raw.split(/\r?\n/).map((line) => JSON.parse(line)) : [];
+  const last = (predicate, source = rows) => [...source].reverse().find(predicate) ?? null;
+  const timestamp = (value) => {
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  };
+  const firstProcessStart = rows.find((row) => row.type === 'process.started');
+  const lastProcessFinish = last((row) => row.type === 'process.finished');
+  const startMs = timestamp(firstProcessStart?.at);
+  const endMs = timestamp(lastProcessFinish?.at ?? lastProcessFinish?.finishedAt);
+  const elapsedMs = startMs != null && endMs != null && endMs >= startMs ? endMs - startMs : null;
+  const latestCycle =
+    last((row) => row.type === 'cycle.started') ?? last((row) => row.type === 'cycle.completed');
+  const cycleId = latestCycle?.cycleId;
+  const inLatestCycle = (row) => !cycleId || row.cycleId === cycleId;
+  const latestEvent = (type, step) =>
+    last(
+      (row) => row.type === type && (step == null || row.step === step) && inLatestCycle(row),
+    );
+  const latestSonar = latestEvent('step.completed', 'sonar');
+  const latestChecks = latestEvent('step.completed', 'checks');
+  const latestAudit = latestEvent('omega.audit');
+  const latestOmegaReview = latestEvent('omega.review');
+  const latestTirionReview = last(
+    (row) =>
+      (row.type === 'tirion.review' || row.type === 'tirion.review.unavailable') &&
+      inLatestCycle(row),
+  );
+  const sonarResult = latestSonar?.result;
+  const sonarGate = sonarResult?.qualityGate;
+  const conditions = Array.isArray(sonarResult?.conditions) ? sonarResult.conditions : [];
+  const conditionLines = conditions.length
+    ? conditions.map((condition) => {
+        const values = [
+          condition.actualValue == null ? null : `actual: ${condition.actualValue}`,
+          condition.errorThreshold == null ? null : `threshold: ${condition.errorThreshold}`,
+        ]
+          .filter(Boolean)
+          .join(', ');
+        return `- ${condition.metricKey ?? 'metric'}${condition.status ? `: ${condition.status}` : ''}${values ? ` (${values})` : ''}`;
+      })
+    : ['- No condition details recorded'];
+
+  let tirionDecision = 'unavailable';
+  if (latestTirionReview?.type === 'tirion.review') {
+    tirionDecision = 'unparsed';
+    const output = latestTirionReview.output;
+    if (typeof output === 'string') {
+      const candidates = [
+        output.trim(),
+        ...[...output.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((match) => match[1].trim()),
+      ];
+      for (const candidate of candidates) {
+        try {
+          const parsed = JSON.parse(candidate);
+          const decision = parsed?.recommendation ?? parsed?.decision;
+          if (typeof decision === 'string' && decision.trim()) {
+            tirionDecision = decision.trim();
+            break;
+          }
+        } catch {
+          // Non-JSON CLI output is expected; keep the decision explicitly unparsed.
+        }
+      }
+    }
+  }
+
+  const outdated = latestAudit?.evidence?.outdated;
+  const candidates =
+    outdated && typeof outdated === 'object'
+      ? Object.entries(outdated).flatMap(([name, version]) => {
+          const current = version?.current ?? version?.from;
+          const latest = version?.latest ?? version?.to;
+          return current && latest ? [`- ${name}: ${current} -> ${latest} (proposal)`] : [];
+        })
+      : [];
+  const failures = rows.filter((row) => row.type === 'step.failed');
+  const formatDuration = (milliseconds) => {
+    if (milliseconds == null) return 'unknown';
+    const totalSeconds = Math.floor(milliseconds / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    return hours ? `${hours}h ${minutes}m ${seconds}s` : `${minutes}m ${seconds}s`;
+  };
+  const sonarLine = !latestSonar
+    ? 'unavailable (no Sonar result recorded for the latest cycle)'
+    : sonarResult?.status === 'unavailable'
+      ? 'unavailable'
+      : ['passed', 'failed', 'not-computed', 'warning'].includes(sonarGate)
+        ? sonarGate
+        : `unavailable (${sonarGate ?? 'unknown'})`;
+  const needs = [];
+  if (candidates.length) needs.push('Review the dependency proposals; no upgrades were applied automatically.');
+  if (sonarLine.startsWith('failed')) needs.push('Investigate the Sonar quality gate failure and its conditions.');
+  if (sonarLine.startsWith('not-computed')) needs.push('Run or verify Sonar analysis for the latest cycle.');
+  if (sonarLine.startsWith('unavailable') || sonarLine === 'warning') {
+    needs.push('Confirm the latest Sonar quality-gate status.');
+  }
+  if (failures.length) needs.push('Review the failed steps listed below.');
+  if (tirionDecision === 'unavailable' || tirionDecision === 'unparsed') {
+    needs.push('Review Tirion output manually; no structured decision was recorded.');
+  }
+  if (!needs.length) needs.push('No urgent actions detected from the recorded evidence.');
+
   const report = [
     '# Morning report', '',
     `Generated: ${new Date().toISOString()}`, '',
-    `- Completed cycles: ${cycles}`,
-    `- Recovery starts observed: ${resumes}`,
-    `- Failed steps: ${failed}`,
-    `- SonarQube quality gate on main: ${latestGate}`,
-    `- Omega audits: ${rows.filter((row) => row.type === 'omega.audit' && row.status === 'completed').length}`,
-    `- Omega reviews: ${rows.filter((row) => row.type === 'omega.review' && row.status === 'completed').length}`,
-    `- Tirion reviews: ${rows.filter((row) => row.type === 'tirion.review').length}`, '',
+    '## Run summary',
+    `- Started: ${startMs == null ? 'unknown' : new Date(startMs).toISOString()}`,
+    `- Ended: ${endMs == null ? 'unknown' : new Date(endMs).toISOString()}`,
+    `- Elapsed: ${formatDuration(elapsedMs)}`,
+    `- Completed cycles: ${rows.filter((row) => row.type === 'cycle.completed').length}`,
+    `- Recovery starts observed: ${rows.filter((row) => row.type === 'cycle.started' && row.resumed).length}`,
+    `- Failed steps: ${failures.length}`,
+    `- Changes applied / PRs opened: none recorded; this workflow is advisory and read-only.`,
+    '',
+    '## Latest cycle',
+    `- Cycle: ${cycleId ?? 'unknown'}`,
+    `- Omega audit: ${latestAudit?.status ?? 'unavailable'}`,
+    `- Omega review: ${latestOmegaReview?.status ?? 'unavailable'}`,
+    `- Tirion review: ${latestTirionReview ? `${latestTirionReview.type === 'tirion.review' ? 'completed' : 'unavailable'}; decision: ${tirionDecision}` : 'unavailable'}`,
+    `- Project checks: ${latestChecks?.result?.status ?? 'unavailable'}`,
+    `- SonarQube quality gate: ${sonarLine}`,
+    '- Sonar conditions:',
+    ...conditionLines,
+    '',
+    '## Outdated dependency candidates (proposals)',
+    ...(candidates.length ? candidates.slice(0, 10) : ['- None recorded in the latest Omega audit evidence']),
+    ...(failures.length
+      ? ['', '## Recent failures', ...failures.slice(-5).map((row) => `- ${row.step} (cycle ${row.cycleId ?? 'unknown'}): ${row.message ?? 'failed'}`)]
+      : []),
+    '',
+    '## Needs you',
+    ...needs.map((item) => `- ${item}`),
+    '',
     'Generated from the append-only event log; missing data is reported as unknown.', '',
   ].join('\n');
   await writeFile(join(runsDirectory, 'morning-report.md'), report, 'utf8');
