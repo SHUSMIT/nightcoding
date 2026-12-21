@@ -305,7 +305,8 @@ export async function findEvent(type, cycleId) {
 async function writeMorningReport(eventLogPath, runsDirectory) {
   const raw = (await readFile(eventLogPath, 'utf8')).trim();
   const rows = raw ? raw.split(/\r?\n/).map((line) => JSON.parse(line)) : [];
-  const last = (predicate, source = rows) => [...source].reverse().find(predicate) ?? null;
+  const last = (predicate, source = rows) =>
+    [...source].reverse().find((row) => predicate(row)) ?? null;
   const timestamp = (value) => {
     const parsed = Date.parse(value);
     return Number.isFinite(parsed) ? parsed : null;
@@ -352,10 +353,16 @@ async function writeMorningReport(eventLogPath, runsDirectory) {
     tirionDecision = 'unparsed';
     const output = latestTirionReview.output;
     if (typeof output === 'string') {
-      const candidates = [
-        output.trim(),
-        ...[...output.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map((match) => match[1].trim()),
-      ];
+      const candidates = [output.trim()];
+      let openingFence = output.indexOf('```');
+      while (openingFence !== -1) {
+        const contentStart = output.indexOf('\n', openingFence + 3);
+        if (contentStart === -1) break;
+        const closingFence = output.indexOf('```', contentStart + 1);
+        if (closingFence === -1) break;
+        candidates.push(output.slice(contentStart + 1, closingFence).trim());
+        openingFence = output.indexOf('```', closingFence + 3);
+      }
       for (const candidate of candidates) {
         try {
           const parsed = JSON.parse(candidate);

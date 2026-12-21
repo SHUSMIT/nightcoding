@@ -265,7 +265,7 @@ test('Morning report includes the latest cycle evidence and labels dependency up
     {
       type: 'tirion.review',
       cycleId: 'cycle-1',
-      output: JSON.stringify({ recommendation: 'update' }),
+      output: `Tirion result:\n\`\`\`json\n${JSON.stringify({ recommendation: 'update' })}\n\`\`\``,
     },
     {
       type: 'step.completed',
