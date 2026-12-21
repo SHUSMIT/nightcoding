@@ -35,7 +35,7 @@ SonarQube Cloud is connected through its GitHub app and runs automatic analysis 
 - [x] Registration completed (shown in the organizer registration screenshot)
 - [x] Public repository created during the event (GitHub creation date: 2026-12-20)
 - [ ] Tirion used as the main tool to build the project (not established by the current read-only review logs)
-- [x] SonarQube Cloud quality gate passed on `main` at `7fbf8a8` (91.3% new-code coverage; [CI run](https://github.com/SHUSMIT/nightcoding/actions/runs/50828096271)). Re-run after the current local changes are pushed.
+- [x] SonarQube Cloud quality gate passed on `main` at `f94a39e` (89.6% new-code coverage; 80% required; [CI run](https://github.com/SHUSMIT/nightcoding/actions/runs/50833263568)).
 - [x] Six-hour unattended run log saved in `runs/events.jsonl` (six completed cycles)
 - [x] Restart/resume recorded in the event log (video demonstration still outstanding)
 - [ ] Pull-the-plug restart demonstrated on video
