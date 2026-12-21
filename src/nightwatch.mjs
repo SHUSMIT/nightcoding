@@ -8,69 +8,91 @@ import { hasStepCompleted, loadState, markStepComplete, saveCheckpoint } from '.
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const runsDir = join(root, 'runs');
 const eventsPath = join(runsDir, 'events.jsonl');
-const durationHours = numberFlag('--duration-hours', 1);
-const intervalMinutes = numberFlag('--interval-minutes', 60);
 const workflowSteps = ['audit', 'review', 'checks', 'sonar'];
 
-if (durationHours <= 0 || intervalMinutes <= 0) {
-  throw new Error('--duration-hours and --interval-minutes must be positive numbers');
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
+
+async function main() {
+  await runNightWatch({
+    durationHours: numberFlag('--duration-hours', 1),
+    intervalMinutes: numberFlag('--interval-minutes', 60),
+  });
 }
 
-await mkdir(runsDir, { recursive: true });
-await appendEvent({ type: 'process.started', durationHours, intervalMinutes, pid: process.pid });
-
-const deadline = Date.now() + durationHours * 60 * 60 * 1000;
-let cycleNumber = 0;
-
-while (Date.now() < deadline) {
-  const saved = await loadState(root);
-  const checkpoint = saved.checkpoint;
-  const resumed = Boolean(checkpoint?.activeCycleId);
-  if (resumed) cycleNumber = checkpoint.cycleNumber ?? cycleNumber;
-  else cycleNumber = checkpoint?.cycleNumber ?? cycleNumber;
-
-  const cycleId = resumed
-    ? checkpoint.activeCycleId
-    : `${new Date().toISOString().replaceAll(':', '-')}-${randomUUID().slice(0, 8)}`;
-  await saveCheckpoint(root, { activeCycleId: cycleId, cycleNumber, nextStep: workflowSteps[0], updatedAt: new Date().toISOString() });
-  await appendEvent({ type: 'cycle.started', cycleId, resumed, cycleNumber });
-
-  for (const step of workflowSteps) {
-    if (await hasStepCompleted(root, cycleId, step)) {
-      await appendEvent({ type: 'step.skipped.completed', cycleId, step });
-      continue;
-    }
-
-    await saveCheckpoint(root, { activeCycleId: cycleId, cycleNumber, nextStep: step, updatedAt: new Date().toISOString() });
-    await appendEvent({ type: 'step.started', cycleId, step });
-    let result;
-    try {
-      result = await executeStep(step, cycleId);
-    } catch (error) {
-      result = { status: 'failed', message: error.message };
-      await appendEvent({ type: 'step.failed', cycleId, step, message: error.message });
-    }
-    await markStepComplete(root, cycleId, step, result);
-    await appendEvent({ type: 'step.completed', cycleId, step, result });
+export async function runNightWatch({
+  durationHours,
+  intervalMinutes,
+  execute = executeStep,
+  rootDir = root,
+  runsDirectory = runsDir,
+  now = Date.now,
+  sleep = (waitMs) => new Promise((resolveWait) => setTimeout(resolveWait, waitMs)),
+}) {
+  if (durationHours <= 0 || intervalMinutes <= 0) {
+    throw new Error('--duration-hours and --interval-minutes must be positive numbers');
   }
 
-  await saveCheckpoint(root, { activeCycleId: null, cycleNumber: cycleNumber + 1, nextStep: null, updatedAt: new Date().toISOString() });
-  await appendEvent({ type: 'cycle.completed', cycleId });
-  cycleNumber += 1;
-  const waitMs = Math.min(intervalMinutes * 60_000, Math.max(0, deadline - Date.now()));
-  if (waitMs <= 0) break;
-  await appendEvent({ type: 'cycle.waiting', cycleId, waitMs });
-  await new Promise((resolveWait) => setTimeout(resolveWait, waitMs));
+  const eventLogPath = join(runsDirectory, 'events.jsonl');
+  let cycleNumber = 0;
+  await mkdir(runsDirectory, { recursive: true });
+  await appendEvent({ type: 'process.started', durationHours, intervalMinutes, pid: process.pid }, eventLogPath);
+
+  const deadline = now() + durationHours * 60 * 60 * 1000;
+
+  while (now() < deadline) {
+    const saved = await loadState(rootDir);
+    const checkpoint = saved.checkpoint;
+    const resumed = Boolean(checkpoint?.activeCycleId);
+    if (resumed) cycleNumber = checkpoint.cycleNumber ?? cycleNumber;
+    else cycleNumber = checkpoint?.cycleNumber ?? cycleNumber;
+
+    const cycleId = resumed
+      ? checkpoint.activeCycleId
+      : `${new Date().toISOString().replaceAll(':', '-')}-${randomUUID().slice(0, 8)}`;
+    await saveCheckpoint(rootDir, { activeCycleId: cycleId, cycleNumber, nextStep: workflowSteps[0], updatedAt: new Date().toISOString() });
+    await appendEvent({ type: 'cycle.started', cycleId, resumed, cycleNumber }, eventLogPath);
+
+    for (const step of workflowSteps) {
+      if (await hasStepCompleted(rootDir, cycleId, step)) {
+        await appendEvent({ type: 'step.skipped.completed', cycleId, step }, eventLogPath);
+        continue;
+      }
+
+      await saveCheckpoint(rootDir, { activeCycleId: cycleId, cycleNumber, nextStep: step, updatedAt: new Date().toISOString() });
+      await appendEvent({ type: 'step.started', cycleId, step }, eventLogPath);
+      let result;
+      try {
+        result = await execute(step, cycleId, cycleNumber);
+      } catch (error) {
+        result = { status: 'failed', message: error.message };
+        await appendEvent({ type: 'step.failed', cycleId, step, message: error.message }, eventLogPath);
+      }
+      await markStepComplete(rootDir, cycleId, step, result);
+      await appendEvent({ type: 'step.completed', cycleId, step, result }, eventLogPath);
+    }
+
+    await saveCheckpoint(rootDir, { activeCycleId: null, cycleNumber: cycleNumber + 1, nextStep: null, updatedAt: new Date().toISOString() });
+    await appendEvent({ type: 'cycle.completed', cycleId }, eventLogPath);
+    cycleNumber += 1;
+    const waitMs = calculateWaitMs(intervalMinutes, deadline, now());
+    if (waitMs <= 0) break;
+    await appendEvent({ type: 'cycle.waiting', cycleId, waitMs }, eventLogPath);
+    await sleep(waitMs);
+  }
+
+  await appendEvent({ type: 'process.finished', finishedAt: new Date().toISOString() }, eventLogPath);
+  await writeMorningReport(eventLogPath, runsDirectory);
 }
 
-await appendEvent({ type: 'process.finished', finishedAt: new Date().toISOString() });
-await writeMorningReport();
+export function calculateWaitMs(intervalMinutes, deadline, now = Date.now()) {
+  return Math.min(intervalMinutes * 60_000, Math.max(0, deadline - now));
+}
 
-async function executeStep(step, cycleId) {
+export async function executeStep(step, cycleId, cycleNumber = 0) {
   if (step === 'audit') {
-    const evidence = await dependencyEvidence();
     const spec = process.env.OMEGA_AUDIT_SPEC ?? 'omega/audit-dependencies.spec.json';
     const previous = await findEvent('omega.audit', cycleId);
+    const evidence = previous?.evidence ?? await dependencyEvidence();
     const omega = previous
       ? { status: previous.status, output: previous.output, error: previous.error }
       : await safeOmegaRun({ spec, cycleId, evidence });
@@ -82,14 +104,15 @@ async function executeStep(step, cycleId) {
   if (step === 'review') {
     const state = await loadState(root);
     const audit = state.ledger.completed[`${cycleId}:audit`]?.result ?? null;
-    const evidence = await dependencyEvidence();
     const spec = process.env.OMEGA_REVIEW_SPEC ?? 'omega/review-dependencies.spec.json';
+    let evidence;
     let omega = state.ledger.completed[`${cycleId}:review.omega`]?.result;
     if (!omega) {
       const previous = await findEvent('omega.review', cycleId);
       if (previous) {
         omega = { status: previous.status, output: previous.output, error: previous.error };
       } else {
+        evidence = await dependencyEvidence();
         await saveCheckpoint(root, { activeCycleId: cycleId, cycleNumber, nextStep: 'review.omega', updatedAt: new Date().toISOString() });
         omega = await safeOmegaRun({ spec, cycleId, evidence: { ...evidence, audit } });
         await appendEvent({ type: 'omega.review', cycleId, spec, model: omegaModel(), status: omega.status, output: omega.output, error: omega.error, evidence });
@@ -105,6 +128,7 @@ async function executeStep(step, cycleId) {
       } else if (previous) {
         tirion = { status: 'unavailable', message: previous.message };
       } else {
+        evidence ??= await dependencyEvidence();
         await saveCheckpoint(root, { activeCycleId: cycleId, cycleNumber, nextStep: 'review.tirion', updatedAt: new Date().toISOString() });
         const tirionPath = process.env.TIRION_PATH ?? defaultTirionPath();
         const reviewInput = JSON.stringify({ cycleId, dependencyEvidence: evidence, omegaAudit: audit, omegaReview: omega.output });
@@ -184,7 +208,7 @@ async function safeOmegaRun({ spec, cycleId, evidence }) {
   }
 }
 
-async function readSonarGate() {
+export async function readSonarGate() {
   const token = process.env.SONAR_TOKEN;
   const projectKey = process.env.SONAR_PROJECT_KEY ?? 'SHUSMIT_nightcoding';
 
@@ -254,11 +278,11 @@ function numberFlag(name, fallback) {
   return value;
 }
 
-async function appendEvent(event) {
-  await appendFile(eventsPath, `${JSON.stringify({ at: new Date().toISOString(), ...event })}\n`, 'utf8');
+async function appendEvent(event, path = eventsPath) {
+  await appendFile(path, `${JSON.stringify({ at: new Date().toISOString(), ...event })}\n`, 'utf8');
 }
 
-async function findEvent(type, cycleId) {
+export async function findEvent(type, cycleId) {
   const lines = (await readFile(eventsPath, 'utf8')).split(/\r?\n/).filter(Boolean);
   for (let index = lines.length - 1; index >= 0; index -= 1) {
     const event = JSON.parse(lines[index]);
@@ -267,8 +291,8 @@ async function findEvent(type, cycleId) {
   return null;
 }
 
-async function writeMorningReport() {
-  const rows = (await readFile(eventsPath, 'utf8')).trim().split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
+async function writeMorningReport(eventLogPath, runsDirectory) {
+  const rows = (await readFile(eventLogPath, 'utf8')).trim().split(/\r?\n/).filter(Boolean).map((line) => JSON.parse(line));
   const cycles = rows.filter((row) => row.type === 'cycle.completed').length;
   const resumes = rows.filter((row) => row.type === 'cycle.started' && row.resumed).length;
   const failed = rows.filter((row) => row.type === 'step.failed').length;
@@ -286,5 +310,5 @@ async function writeMorningReport() {
     `- Tirion reviews: ${rows.filter((row) => row.type === 'tirion.review').length}`, '',
     'Generated from the append-only event log; missing data is reported as unknown.', '',
   ].join('\n');
-  await writeFile(join(runsDir, 'morning-report.md'), report, 'utf8');
+  await writeFile(join(runsDirectory, 'morning-report.md'), report, 'utf8');
 }
