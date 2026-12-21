@@ -29,17 +29,3 @@ npm run nightwatch -- --duration-hours 6 --interval-minutes 60
 Keep the machine awake. The append-only event log is written under `runs/`; checkpoint and Omega session data are kept in ignored local state. To test recovery, stop the process after a checkpoint and restart the same command. The log should show the resumed cycle and skip already completed steps. Commit the real run log after the run completes; never create or backdate evidence.
 
 SonarQube Cloud is connected through its GitHub app and runs automatic analysis on pushes. The project is public and uses SonarQube Cloud's free plan. The CI workflow generates the separately installed map layers, then runs the project checks. The local night watch reads the SonarQube Cloud quality gate for `main` from the public project's API; verify the actual gate status in SonarQube Cloud before claiming it passed.
-
-## Submission evidence
-
-- [x] Registration completed (shown in the organizer registration screenshot)
-- [x] Public repository created during the event (GitHub creation date: 2026-12-20)
-- [ ] Tirion used as the main tool to build the project (not established by the current read-only review logs)
-- [x] SonarQube Cloud quality gate passed on `main` at `f94a39e` (89.6% new-code coverage; 80% required; [CI run](https://github.com/SHUSMIT/nightcoding/actions/runs/50833263568)).
-- [x] Six-hour unattended run log saved in `runs/events.jsonl` (six completed cycles)
-- [x] Restart/resume recorded in the event log (video demonstration still outstanding)
-- [ ] Pull-the-plug restart demonstrated on video
-- [ ] Demo video is three minutes or less
-- [ ] Hackathon feedback form submitted
-
-See [docs/OPERATIONS.md](docs/OPERATIONS.md) for setup and evidence handling.
