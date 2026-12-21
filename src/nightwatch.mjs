@@ -12,10 +12,13 @@ const workflowSteps = ['audit', 'review', 'checks', 'sonar'];
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
 
-async function main() {
+export async function main(options = {}) {
+  const durationHours = options.durationHours ?? numberFlag('--duration-hours', 1);
+  const intervalMinutes = options.intervalMinutes ?? numberFlag('--interval-minutes', 60);
   await runNightWatch({
-    durationHours: numberFlag('--duration-hours', 1),
-    intervalMinutes: numberFlag('--interval-minutes', 60),
+    ...options,
+    durationHours,
+    intervalMinutes,
   });
 }
 
@@ -88,48 +91,56 @@ export function calculateWaitMs(intervalMinutes, deadline, now = Date.now()) {
   return Math.min(intervalMinutes * 60_000, Math.max(0, deadline - now));
 }
 
-export async function executeStep(step, cycleId, cycleNumber = 0) {
+export async function executeStep(step, cycleId, cycleNumber = 0, services = {}) {
+  const rootDir = services.rootDir ?? root;
+  const eventLogPath = services.eventLogPath ?? eventsPath;
+  const getDependencyEvidence = services.dependencyEvidence ?? dependencyEvidence;
+  const runOmega = services.safeOmegaRun ?? safeOmegaRun;
+  const findSavedEvent = services.findEvent ?? findEvent;
+  const recordEvent = services.appendEvent ?? ((event) => appendEvent(event, eventLogPath));
+  const run = services.runCommand ?? runCommand;
+
   if (step === 'audit') {
     const spec = process.env.OMEGA_AUDIT_SPEC ?? 'omega/audit-dependencies.spec.json';
-    const previous = await findEvent('omega.audit', cycleId);
-    const evidence = previous?.evidence ?? await dependencyEvidence();
+    const previous = await findSavedEvent('omega.audit', cycleId);
+    const evidence = previous?.evidence ?? await getDependencyEvidence();
     const omega = previous
       ? { status: previous.status, output: previous.output, error: previous.error }
-      : await safeOmegaRun({ spec, cycleId, evidence });
+      : await runOmega({ spec, cycleId, evidence });
     const result = { status: omega.status, packageCount: evidence.packages.length, outdatedStatus: evidence.outdatedStatus, omegaSpec: spec, omegaOutput: omega.output, omegaError: omega.error };
-    if (!previous) await appendEvent({ type: 'omega.audit', cycleId, spec, model: omegaModel(), status: omega.status, output: omega.output, error: omega.error, evidence });
+    if (!previous) await recordEvent({ type: 'omega.audit', cycleId, spec, model: omegaModel(), status: omega.status, output: omega.output, error: omega.error, evidence });
     return result;
   }
 
   if (step === 'review') {
-    const state = await loadState(root);
+    const state = await loadState(rootDir);
     const audit = state.ledger.completed[`${cycleId}:audit`]?.result ?? null;
     const spec = process.env.OMEGA_REVIEW_SPEC ?? 'omega/review-dependencies.spec.json';
     let evidence;
     let omega = state.ledger.completed[`${cycleId}:review.omega`]?.result;
     if (!omega) {
-      const previous = await findEvent('omega.review', cycleId);
+      const previous = await findSavedEvent('omega.review', cycleId);
       if (previous) {
         omega = { status: previous.status, output: previous.output, error: previous.error };
       } else {
-        evidence = await dependencyEvidence();
-        await saveCheckpoint(root, { activeCycleId: cycleId, cycleNumber, nextStep: 'review.omega', updatedAt: new Date().toISOString() });
-        omega = await safeOmegaRun({ spec, cycleId, evidence: { ...evidence, audit } });
-        await appendEvent({ type: 'omega.review', cycleId, spec, model: omegaModel(), status: omega.status, output: omega.output, error: omega.error, evidence });
+        evidence = await getDependencyEvidence();
+        await saveCheckpoint(rootDir, { activeCycleId: cycleId, cycleNumber, nextStep: 'review.omega', updatedAt: new Date().toISOString() });
+        omega = await runOmega({ spec, cycleId, evidence: { ...evidence, audit } });
+        await recordEvent({ type: 'omega.review', cycleId, spec, model: omegaModel(), status: omega.status, output: omega.output, error: omega.error, evidence });
       }
-      await markStepComplete(root, cycleId, 'review.omega', omega);
+      await markStepComplete(rootDir, cycleId, 'review.omega', omega);
     }
 
     let tirion = state.ledger.completed[`${cycleId}:review.tirion`]?.result;
     if (!tirion) {
-      const previous = await findEvent('tirion.review', cycleId) ?? await findEvent('tirion.review.unavailable', cycleId);
+      const previous = await findSavedEvent('tirion.review', cycleId) ?? await findSavedEvent('tirion.review.unavailable', cycleId);
       if (previous?.type === 'tirion.review') {
         tirion = { status: 'completed' };
       } else if (previous) {
         tirion = { status: 'unavailable', message: previous.message };
       } else {
-        evidence ??= await dependencyEvidence();
-        await saveCheckpoint(root, { activeCycleId: cycleId, cycleNumber, nextStep: 'review.tirion', updatedAt: new Date().toISOString() });
+        evidence ??= await getDependencyEvidence();
+        await saveCheckpoint(rootDir, { activeCycleId: cycleId, cycleNumber, nextStep: 'review.tirion', updatedAt: new Date().toISOString() });
         const tirionPath = process.env.TIRION_PATH ?? defaultTirionPath();
         const reviewInput = JSON.stringify({ cycleId, dependencyEvidence: evidence, omegaAudit: audit, omegaReview: omega.output });
         const prompt = [
@@ -141,15 +152,15 @@ export async function executeStep(step, cycleId, cycleNumber = 0) {
         ].join('\n\n');
 
         try {
-          const output = await runCommand(tirionPath, ['--prompt', prompt, '--timeout', '300'], { timeout: 310_000 });
-          await appendEvent({ type: 'tirion.review', cycleId, model: 'configured-build-model', output: output.slice(-8_000) });
+          const output = await run(tirionPath, ['--prompt', prompt, '--timeout', '300'], { timeout: 310_000 });
+          await recordEvent({ type: 'tirion.review', cycleId, model: 'configured-build-model', output: output.slice(-8_000) });
           tirion = { status: 'completed' };
         } catch (error) {
-          await appendEvent({ type: 'tirion.review.unavailable', cycleId, message: error.message });
+          await recordEvent({ type: 'tirion.review.unavailable', cycleId, message: error.message });
           tirion = { status: 'unavailable', message: error.message };
         }
       }
-      await markStepComplete(root, cycleId, 'review.tirion', tirion);
+      await markStepComplete(rootDir, cycleId, 'review.tirion', tirion);
     }
     return { status: 'reviewed', omegaStatus: omega.status, tirionStatus: tirion.status, message: tirion.message };
   }

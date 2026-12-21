@@ -7,6 +7,7 @@ import {
   calculateWaitMs,
   executeStep,
   findEvent,
+  main,
   readSonarGate,
   runNightWatch,
 } from '../src/nightwatch.mjs'
@@ -27,6 +28,13 @@ test('Night Watch caps waits at the remaining deadline', () => {
   assert.equal(calculateWaitMs(60, 1_000, 1_000), 0)
 })
 
+test('Night Watch rejects invalid run durations', async () => {
+  await assert.rejects(
+    runNightWatch({ durationHours: 0, intervalMinutes: 1 }),
+    /must be positive numbers/,
+  )
+})
+
 test('Night Watch resumes its checkpoint and skips completed steps', async (t) => {
   const rootDir = await mkdtemp(join(tmpdir(), 'nightwatch-test-'))
   t.after(() => rm(rootDir, { recursive: true, force: true }))
@@ -39,7 +47,7 @@ test('Night Watch resumes its checkpoint and skips completed steps', async (t) =
   const executed = []
   const waits = []
   let currentTime = 0
-  await runNightWatch({
+  await main({
     durationHours,
     intervalMinutes: 1,
     rootDir,
@@ -76,6 +84,76 @@ test('Night Watch resumes its checkpoint and skips completed steps', async (t) =
     runEvents.some((event) => event.type === 'cycle.waiting' && event.waitMs === remainingMs),
   )
   assert.ok(runEvents.some((event) => event.type === 'process.finished'))
+
+  currentTime = 0
+  const nextExecuted = []
+  await runNightWatch({
+    durationHours,
+    intervalMinutes: 1,
+    rootDir,
+    runsDirectory: join(rootDir, 'runs'),
+    now: () => currentTime,
+    sleep: async (waitMs) => {
+      currentTime += waitMs
+    },
+    execute: async (step) => {
+      nextExecuted.push(step)
+      return { status: 'passed' }
+    },
+  })
+  assert.deepEqual(nextExecuted, ['audit', 'review', 'checks', 'sonar'])
+  const nextState = await loadState(rootDir)
+  assert.equal(nextState.checkpoint.cycleNumber, 6)
+  const allEvents = (await readFile(join(rootDir, 'runs', 'events.jsonl'), 'utf8'))
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((line) => JSON.parse(line))
+  assert.ok(
+    allEvents.some(
+      (event) => event.type === 'cycle.started' && !event.resumed && event.cycleNumber === 5,
+    ),
+  )
+})
+
+test('Night Watch records fresh audit and review substeps', async (t) => {
+  const rootDir = await mkdtemp(join(tmpdir(), 'nightwatch-test-'))
+  t.after(() => rm(rootDir, { recursive: true, force: true }))
+  const cycleId = 'fresh-cycle'
+  const evidence = {
+    packages: [{ name: 'example', declared: '1.0.0', kind: 'dependency' }],
+    outdatedStatus: 'available',
+  }
+  const savedEvents = []
+  const omegaRuns = []
+  const services = {
+    rootDir,
+    dependencyEvidence: async () => evidence,
+    safeOmegaRun: async (input) => {
+      omegaRuns.push(input)
+      return { status: 'completed', output: 'review output' }
+    },
+    findEvent: async () => null,
+    appendEvent: async (event) => savedEvents.push(event),
+    runCommand: async () => 'Tirion review output',
+  }
+
+  const audit = await executeStep('audit', cycleId, 7, services)
+  await markStepComplete(rootDir, cycleId, 'audit', audit)
+  const review = await executeStep('review', cycleId, 7, services)
+
+  assert.equal(audit.status, 'completed')
+  assert.equal(audit.packageCount, 1)
+  assert.equal(review.status, 'reviewed')
+  assert.equal(review.omegaStatus, 'completed')
+  assert.equal(review.tirionStatus, 'completed')
+  assert.equal(omegaRuns.length, 2)
+  assert.deepEqual(
+    savedEvents.map((event) => event.type),
+    ['omega.audit', 'omega.review', 'tirion.review'],
+  )
+  const { ledger } = await loadState(rootDir)
+  assert.equal(ledger.completed[`${cycleId}:review.omega`].result.status, 'completed')
+  assert.equal(ledger.completed[`${cycleId}:review.tirion`].result.status, 'completed')
 })
 
 test('Night Watch recovers saved Omega and Tirion substeps after restart', async () => {
@@ -97,6 +175,7 @@ test('Night Watch recovers saved Omega and Tirion substeps after restart', async
   assert.equal(auditResult.status, savedAudit.status)
   assert.equal(auditResult.packageCount, savedAudit.evidence.packages.length)
   assert.equal(auditResult.outdatedStatus, savedAudit.evidence.outdatedStatus)
+  assert.equal(await findEvent('missing.event', review.cycleId), null)
 
   const reviewResult = await executeStep('review', review.cycleId)
   assert.equal(reviewResult.status, 'reviewed')
@@ -131,6 +210,13 @@ test('Sonar gate statuses are mapped to run-log labels', async (t) => {
     json: async () => ({ projectStatus: { status: 'NONE' } }),
   })
   assert.equal((await readSonarGate()).qualityGate, 'not-computed')
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({}) })
+  assert.deepEqual(await readSonarGate(), {
+    status: 'checked',
+    qualityGate: 'not-computed',
+    sonarStatus: 'NONE',
+    conditions: [],
+  })
   globalThis.fetch = async () => ({ ok: false, status: 503 })
   assert.deepEqual(await readSonarGate(), {
     status: 'unavailable',
