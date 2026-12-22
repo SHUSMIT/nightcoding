@@ -16,7 +16,13 @@ import {
 import { active } from '../src/core/motion.ts'
 import { MIN, today, clock, weekday, start } from '../src/core/time.ts'
 import { stationMatches, busiestStations, stationActivity } from '../src/core/explore.ts'
-import { answer, parseQuestion, numberQuery, regionIndex } from '../src/core/questions.ts'
+import {
+  answer,
+  parseQuestion,
+  numberQuery,
+  parseRoutePair,
+  regionIndex,
+} from '../src/core/questions.ts'
 import { firstView } from '../src/core/places.ts'
 import { sights, timeAt, chapters, rideChapter } from '../src/core/sights.ts'
 import { adventures, rideAt } from '../src/core/rides.ts'
@@ -128,6 +134,14 @@ test('live map questions respect state boundaries, active filters and unavailabl
   assert.equal(parseQuestion('Karnataka Express'), undefined)
   assert.equal(numberQuery('Where is train 66586?'), '66586')
   assert.equal(numberQuery('66586 tomorrow'), '66586 tomorrow')
+  assert.deepEqual(parseRoutePair('HWH to KGP'), ['hwh', 'kgp'])
+  assert.deepEqual(parseRoutePair('trains from Howrah to Kharagpur?'), ['howrah', 'kharagpur'])
+  assert.deepEqual(parseRoutePair('fastest train from HWH to KGP'), ['hwh', 'kgp'])
+  assert.deepEqual(parseRoutePair('How do I get from Howrah to Kharagpur?'), [
+    'howrah',
+    'kharagpur',
+  ])
+  assert.equal(parseRoutePair('HWH to HWH'), undefined)
 })
 
 test('a board report is tied to a dated stop, deduplicated, and sorted by the updated time', () => {

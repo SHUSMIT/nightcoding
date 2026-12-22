@@ -11,7 +11,7 @@ import {
   X,
   LoaderCircle,
 } from 'lucide-react'
-import { numberQuery, parseQuestion } from '../core/questions'
+import { numberQuery, parseQuestion, parseRoutePair } from '../core/questions'
 import { Suggestions, QuestionResults } from './Questions'
 import { AskAI } from './AskAI'
 import { name, numbered } from '../core/catalog'
@@ -91,6 +91,20 @@ export function FindPanel() {
   const hits = useMemo(
     () => (question ? [] : search(term, a.running, 100)),
     [term, a.running, question],
+  )
+  const routeTerms = useMemo(() => parseRoutePair(term), [term])
+  const routeCodes = useMemo((): [string, string] | undefined => {
+    if (!routeTerms) return
+    const origin = stationMatches(routeTerms[0], 1)[0]
+    const destination = stationMatches(routeTerms[1], 1)[0]
+    return origin && destination && origin !== destination ? [origin, destination] : undefined
+  }, [routeTerms, a.complete])
+  const routeOptions = useMemo(
+    () =>
+      routeCodes && a.complete
+        ? between(routeCodes[0], routeCodes[1], Math.floor(a.now / MIN) * MIN, a.fixes).slice(0, 8)
+        : [],
+    [routeCodes, a.complete, Math.floor(a.now / MIN), a.fixes],
   )
   const exact = hits.find((t) => t.num.toLowerCase() === term.toLowerCase())
   const rows = useRef<HTMLDivElement>(null)
@@ -210,10 +224,26 @@ export function FindPanel() {
                 <More count={hits.length - limit} onClick={() => setLimit((l) => l + 18)} />
               </>
             )}
+            {!!routeOptions.length && routeCodes && (
+              <p className="note">
+                Found {routeOptions.length} scheduled service
+                {routeOptions.length === 1 ? '' : 's'} from {name(routeCodes[0])} to{' '}
+                {name(routeCodes[1])} in the loaded timetable.
+              </p>
+            )}
             {!a.complete && <p className="note">Loading the rest of the timetable…</p>}
-            {a.complete && !places.length && !hits.length && (
-              <Hint icon={<Search />} title="No matches in the timetable">
-                Try a station code like SBC, a five-digit number, or “fastest train in Goa”.
+            {a.complete && !places.length && !hits.length && !routeOptions.length && (
+              <Hint
+                icon={<Search />}
+                title={
+                  routeCodes
+                    ? `No scheduled services found from ${name(routeCodes[0])} to ${name(routeCodes[1])}`
+                    : 'No matches in the timetable'
+                }
+              >
+                {routeCodes
+                  ? 'Try another station pair or check the official railway timetable.'
+                  : 'Try a station code like SBC, a five-digit number, or “fastest train in Goa”.'}
               </Hint>
             )}
             {/^\d{5}$/.test(term) && (
@@ -233,8 +263,21 @@ export function FindPanel() {
             )}
           </>
         )}
-        {!question && q.trim().length >= 5 && q.trim().length <= 500 && (
-          <AskAI key={q.trim()} question={q.trim()} trains={hits} />
+        {a.complete && !question && q.trim().length >= 5 && q.trim().length <= 500 && (
+          <AskAI
+            key={q.trim()}
+            question={q.trim()}
+            trains={hits}
+            route={
+              routeCodes
+                ? {
+                    origin: name(routeCodes[0]),
+                    destination: name(routeCodes[1]),
+                    options: routeOptions,
+                  }
+                : undefined
+            }
+          />
         )}
       </div>
     </>
@@ -369,23 +412,23 @@ export function Between() {
           {list.length ? (
             <div className="rows">
               {displayList.slice(0, limit).map((v) => (
-                  <Row
-                    key={v.id}
-                    train={v.t}
-                    day={v.day}
-                    art={false}
-                    meta={duration((v.arrive - v.until) / MIN)}
-                    footer={
-                      <span className="crossing">
-                        {dayLabel(today(v.until))} · {clock(v.until)} <ArrowRight size={12} />{' '}
-                        {clock(v.arrive)}{' '}
-                        {today(v.arrive) > today(v.until)
-                          ? '+' + (today(v.arrive) - today(v.until)) + 'd'
-                          : ''}
-                      </span>
-                    }
-                  />
-                ))}
+                <Row
+                  key={v.id}
+                  train={v.t}
+                  day={v.day}
+                  art={false}
+                  meta={duration((v.arrive - v.until) / MIN)}
+                  footer={
+                    <span className="crossing">
+                      {dayLabel(today(v.until))} · {clock(v.until)} <ArrowRight size={12} />{' '}
+                      {clock(v.arrive)}{' '}
+                      {today(v.arrive) > today(v.until)
+                        ? '+' + (today(v.arrive) - today(v.until)) + 'd'
+                        : ''}
+                    </span>
+                  }
+                />
+              ))}
               <More count={list.length - limit} onClick={() => setLimit((l) => l + 15)} />
             </div>
           ) : (

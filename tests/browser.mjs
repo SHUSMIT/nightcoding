@@ -242,6 +242,36 @@ async function exercise(browser, engine, small) {
     assert.match(await loc('.train-title').innerText(), new RegExp(number))
     await click('.back')
     await click('.answer-detail button:has-text("Edit search")')
+    await input.fill('HWH to KGP')
+    await visible('.ask-ai')
+    await visible('.search-results .note')
+    let capturedAsk
+    await page.route('**/api/ask', async (route) => {
+      capturedAsk = JSON.parse(route.request().postData() || '{}')
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          answer:
+            '## Direct trains\n\n| Train No. | Name | Departure | Arrival |\n|---|---|---|---|\n| 12130 | Azad Hind Express | 21:43 IST | 23:39 IST |\n\n1. **12130 Azad Hind Express** — departs Howrah at **21:43 IST**, arrives Kharagpur at **23:39 IST**.\n\n> **Note:** Schedule details are from the supplied timetable.\n\n[Official timetable](https://www.indianrail.gov.in/)',
+        }),
+      })
+    })
+    await click('.ask-ai .wide-link')
+    await visible('.answer-content ol')
+    await visible('.answer-content table')
+    assert.equal(await page.locator('.answer-content tbody tr').count(), 1)
+    assert.match(await page.locator('.answer-content tbody').innerText(), /21:43 IST/)
+    await visible('.answer-content blockquote')
+    assert.match(await page.locator('.answer-content blockquote').innerText(), /Note/)
+    assert.ok(capturedAsk.trains.length > 0)
+    assert.equal(capturedAsk.trains[0].origin, 'Howrah')
+    assert.equal(capturedAsk.trains[0].destination, 'Kharagpur')
+    assert.ok(capturedAsk.trains[0].route.departureTime)
+    assert.ok(capturedAsk.trains[0].route.arrivalTime)
+    assert.match(await loc('.answer-content li').innerText(), /12130 Azad Hind Express/)
+    assert.equal(await page.locator('.answer-content a[href^="https://"]').count(), 1)
+    await page.unroute('**/api/ask')
     await input.fill('Where is train 66586?')
     await visible('.search-results .train-row:has-text("66586")')
     await press('Enter')

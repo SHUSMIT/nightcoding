@@ -182,6 +182,25 @@ export function numberQuery(term: string) {
   return match?.[1].toUpperCase() ?? term
 }
 
+export function parseRoutePair(input: string): [string, string] | undefined {
+  let text = normalize(input.replace(/[?!.]+$/g, ''))
+  text = text
+    .replace(/^(?:(?:please\s+)?(?:tell|show|find|suggest|recommend|give)\s+(?:me\s+)?)/, '')
+    .replace(/^(?:what|which)\s+/, '')
+    .replace(/^(?:is|are)\s+(?:there\s+)?/, '')
+    .replace(/^(?:how\s+(?:do|can)\s+i\s+(?:get|travel|go)\s+)/, '')
+    .replace(/^(?:i\s+(?:want|need)\s+to\s+(?:get|travel|go)\s+)/, '')
+    .replace(/^(?:the\s+)?(?:fastest|quickest|direct|available|best)\s+/, '')
+    .replace(/^(?:trains?|services?|route)\s+/, '')
+    .replace(/^from\s+/, '')
+  const match = text.match(/^(.+?)\s+(?:to|->|→)\s+(.+?)(?:\s+(?:trains?|services?|route))?$/i)
+  if (!match) return
+  const origin = normalize(match[1])
+  const destination = normalize(match[2])
+  if (!origin || !destination || origin === destination) return
+  return [origin, destination]
+}
+
 // Deliberately finite vocabulary. Unrecognised geography, qualifiers or future
 // times must never silently become a nationwide, current-time search.
 export function parseQuestion(input: string): Question | undefined {

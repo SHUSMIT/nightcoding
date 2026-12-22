@@ -48,6 +48,52 @@ test('AI prompt treats query and train records as untrusted schedule context', (
   assert.match(messages[1].content, /Example Express/)
 })
 
+test('AI request preserves validated route schedules for direct-route questions', () => {
+  const input = parseAskInput({
+    question: 'HWH to KGP',
+    trains: [
+      {
+        number: '12130',
+        name: 'Azad Hind Express',
+        origin: 'Howrah',
+        destination: 'Kharagpur',
+        stops: ['Howrah', 'Kharagpur'],
+        route: {
+          departureDate: '2026-12-22',
+          departureTime: '21:43',
+          arrivalDate: '2026-12-22',
+          arrivalTime: '23:39',
+          scheduledMinutes: 116,
+        },
+      },
+    ],
+  })
+  assert(input)
+  assert.deepEqual(input.trains[0].route, {
+    departureDate: '2026-12-22',
+    departureTime: '21:43',
+    arrivalDate: '2026-12-22',
+    arrivalTime: '23:39',
+    scheduledMinutes: 116,
+  })
+  assert.match(buildMessages(input)[1].content, /Azad Hind Express/)
+  assert.match(buildMessages(input)[1].content, /21:43/)
+
+  const invalid = parseAskInput({
+    question: 'HWH to KGP',
+    trains: [
+      {
+        number: '12130',
+        name: 'Azad Hind Express',
+        origin: 'Howrah',
+        destination: 'Kharagpur',
+        route: { departureDate: 'not-a-date' },
+      },
+    ],
+  })
+  assert.deepEqual(invalid?.trains, [])
+})
+
 test('AI alternative ranking is grounded in route-specific historical evidence', () => {
   const candidate = {
     number: '12345',
