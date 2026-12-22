@@ -4,6 +4,8 @@ Explore Indian Railways on an interactive map, follow live train movement, look 
 
 This repository is the public project for the WeMakeDevs Night Shift hackathon. The overnight crew audits dependency updates with Omega, gets an independent review from a second Omega agent and Tirion, runs the project checks, and records the SonarQube Cloud status. It saves completed workflow steps to disk so a restart can continue from the next unfinished step.
 
+GitHub Copilot was also used during development, alongside Tirion and Omega.
+
 ## Local development
 
 Requires Node.js 24 or later.
