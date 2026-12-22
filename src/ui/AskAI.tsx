@@ -34,7 +34,7 @@ function renderInline(text: string): ReactNode[] {
   return output
 }
 
-function MarkdownAnswer({ text }: { text: string }) {
+export function MarkdownAnswer({ text }: { text: string }) {
   const blocks: ReactNode[] = []
   let paragraph: string[] = []
   let list: { ordered: boolean; items: string[] } | undefined
